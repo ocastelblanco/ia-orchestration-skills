@@ -59,6 +59,9 @@ export function validateCatalog() {
       if (c.probe === 'aws' && !c.verify) e('chequeo AWS sin verify');
     }
   }
+  for (const [name, f] of Object.entries(manifest.facets)) {
+    for (const s of f.cheatsheets || []) if (!slugs.has(s)) errors.push(`faceta ${name}: cheat sheet inexistente ${s}`);
+  }
   // Every OWASP LLM Top 10 category must be covered by at least one check.
   const covered = new Set(checks.flatMap((c) => c.llm_top10 || []));
   for (const k of Object.keys(llmTop10.categories)) if (!covered.has(k)) errors.push(`LLM Top 10 ${k} sin ningún chequeo`);

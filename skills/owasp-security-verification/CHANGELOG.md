@@ -27,7 +27,7 @@ Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
 
 ## [Sin publicar]: 2.0.0, en curso
 
-Avance: fase 0 terminada. Lo que sigue describe lo planeado y se confirmará en cada fase.
+Avance: fases 0 y 1 terminadas. Lo que sigue describe lo planeado y se confirmará en cada fase.
 
 ### Cambios que rompen compatibilidad
 
@@ -40,11 +40,12 @@ Avance: fase 0 terminada. Lo que sigue describe lo planeado y se confirmará en 
 - **LLM Top 10 2026** (publicado el 2026-08-04), además de la versión 2025.
 - **OWASP AISVS 1.01** como estándar verificable de los chequeos de IA. Reemplaza la mayoría de los `asvs_gap`.
 - **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10): chequeos `AGT-*`, de los cuales 2 son automáticos (herramientas MCP sin versión fijada y shell o `eval` al alcance del agente).
-- `scripts/refresh-cheatsheets.mjs` y `scripts/asvs-drift.mjs`, para detectar cuándo cambian las fuentes.
-- 6 cheat sheets nuevas en el índice. Los enlaces de corrección cambian en:
-  - BASE-15 (CORS): pasa a `CORS_Security`.
-  - PHP-02 (`include` dinámico): pasa a `Path_Traversal_Prevention`.
-  - CTR-06 y CTR-07 (proxy): suman `HTTP_Request_Smuggling_Prevention`.
+- `scripts/refresh-cheatsheets.mjs` (hecho, fase 1) y `scripts/asvs-drift.mjs` (fase 2), para detectar cuándo cambian las fuentes.
+- Índice de cheat sheets con 143 guías (6 nuevas). Los enlaces de corrección cambian en:
+  - BASE-15 (CORS): pasa de `HTTP_Headers` a `CORS_Security`.
+  - PHP-02 (`include` dinámico): pasa de `File_Upload` a `Path_Traversal_Prevention`.
+  - Las facetas `containers`, `python-web` y `php-app` suman `HTTP_Request_Smuggling_Prevention`, `Server_Side_Document_and_Media_Rendering` y `Path_Traversal_Prevention` como lectura de apoyo.
+- `validate-catalog.mjs` también comprueba que las cheat sheets de cada faceta existan en el índice.
 
 ### Cambiado
 
