@@ -16,7 +16,7 @@ const SEVERITIES = new Set(['critical', 'high', 'medium', 'low']);
 const SIGNALS = new Set(['pii', 'payments', 'custom_auth']);
 
 export function validateCatalog() {
-  const { checks, asvs, top10, cheatsheets, manifest } = catalog();
+  const { checks, asvs, top10, llmTop10, cheatsheets, manifest } = catalog();
   const errors = [];
   const ids = new Set();
   const slugs = new Set(cheatsheets.slugs);
@@ -29,6 +29,10 @@ export function validateCatalog() {
     if (![1, 2, 3].includes(c.level)) e(`nivel inválido ${c.level}`);
     if (!c.title) e('sin título');
     if (!top10.categories[c.top10]) e(`categoría Top 10 inexistente ${c.top10}`);
+    if (c.llm_top10 !== undefined) {
+      if (!Array.isArray(c.llm_top10) || !c.llm_top10.length) e('llm_top10 debe ser una lista no vacía');
+      for (const k of c.llm_top10 || []) if (!llmTop10.categories[k]) e(`categoría LLM Top 10 inexistente ${k}`);
+    } else if (c.id.startsWith('LLM-')) e('chequeo LLM-* sin llm_top10');
     if (!slugs.has(c.cheatsheet)) e(`cheat sheet inexistente ${c.cheatsheet}`);
     if (c.when && !SIGNALS.has(c.when)) e(`señal desconocida ${c.when}`);
     if (!c.facets?.length) e('sin facetas');
@@ -55,6 +59,9 @@ export function validateCatalog() {
       if (c.probe === 'aws' && !c.verify) e('chequeo AWS sin verify');
     }
   }
+  // Every OWASP LLM Top 10 category must be covered by at least one check.
+  const covered = new Set(checks.flatMap((c) => c.llm_top10 || []));
+  for (const k of Object.keys(llmTop10.categories)) if (!covered.has(k)) errors.push(`LLM Top 10 ${k} sin ningún chequeo`);
   return { errors, total: checks.length };
 }
 

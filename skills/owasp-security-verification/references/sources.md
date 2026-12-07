@@ -6,12 +6,14 @@ Contenido de este directorio: **CC BY-SA 4.0** (ver [`LICENSE`](LICENSE)).
 |---|---|---|---|
 | [OWASP ASVS](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/docs_en) | 5.0.0 (mayo 2025), export CSV oficial | Requisito verificable de cada chequeo (`asvs-5.0.0.json`, 345 requisitos: 70 L1, 183 L2, 92 L3) | 2026-10-07 |
 | [OWASP Top 10](https://top10.owasp.org/2025/) | 2025 | Clasificación de riesgo de cada hallazgo (`top10-2025.json`) y lectura de secciones OWASP declaradas con la versión 2021 | 2026-10-07 |
+| [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) | 2025 | Clasificación de los chequeos `LLM-*` (`llm-top10-2025.json`, campo `llm_top10`) | 2026-12-07 |
 | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) | índice consultado el 2026-10-07 | Guía de corrección enlazada desde cada chequeo | 2026-10-07 |
 
 ## Formato de IDs
 
 - ASVS: `v5.0.0-<capítulo>.<sección>.<requisito>`, formato recomendado por el propio estándar. Ejemplo: `v5.0.0-1.2.4`.
 - Top 10: `A05:2025`.
+- LLM Top 10: `LLM01`…`LLM10` (versión 2025). No se confunden con los IDs de chequeo `LLM-01`…`LLM-10` de la skill.
 - Cheat sheet: slug del archivo, por ejemplo `Docker_Security` → `https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html`.
 
 ## Regenerar el índice de ASVS

@@ -219,7 +219,12 @@
           "langchain",
           "@langchain/core",
           "ollama",
-          "ai"
+          "ai",
+          "@aws-sdk/client-bedrock-runtime",
+          "@modelcontextprotocol/sdk",
+          "@langchain/langgraph",
+          "llamaindex",
+          "@huggingface/inference"
         ],
         "pip": [
           "openai",
@@ -231,7 +236,12 @@
           "chromadb",
           "sentence-transformers",
           "llama-index",
-          "transformers"
+          "transformers",
+          "langgraph",
+          "litellm",
+          "vllm",
+          "huggingface-hub",
+          "mcp"
         ],
         "content": [
           {
@@ -256,7 +266,8 @@
         "LLM_Prompt_Injection_Prevention",
         "AI_Agent_Security",
         "RAG_Security",
-        "Secure_Coding_with_AI"
+        "Secure_Coding_with_AI",
+        "MCP_Security"
       ]
     },
     "auth-service": {
