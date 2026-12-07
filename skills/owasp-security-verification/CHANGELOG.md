@@ -19,7 +19,7 @@ Estado al 2026-12-07, **después** de reemplazar la skill por la **2.0.0** en to
 | Ágora | `LeTiende/letiende.co/agora` | **sí**, L2 | baseline, angular-spa, node-backend, serverless-aws, firebase, iac, ci-cd |
 | Comandante | `LeTiende/letiende.co/comandante` | no | baseline, angular-spa, node-backend, firebase, ci-cd |
 | ConectaTech | `ConectaTech/conectatech.co` | no | baseline, angular-spa, node-backend, serverless-aws, php-app, iac |
-| SGCD | `LeTiende/letiende.co/flujo-n8n` | no | baseline, node-backend, serverless-aws, supabase, **llm-integration** (detectada por las llamadas HTTP a la API de Gemini desde sus flujos y scripts; no tiene nodos LangChain ni agentes), containers, automation-lowcode, ci-cd |
+| SGCD | `LeTiende/letiende.co/flujo-n8n` | **sí**, L2 con resultados e historial (`serverless-aws` desactivada) | baseline, node-backend, supabase, **llm-integration** (detectada por las llamadas HTTP a la API de Gemini desde sus flujos y scripts; no tiene nodos LangChain ni agentes), containers, automation-lowcode, ci-cd |
 | aula-virtual (BASC-Antioquia) | `BASC-Antioquia/aula-virtual` | no | proyecto futuro, aún sin código: no hay facetas que detectar. El primer `profile` las propondrá cuando exista el stack |
 
 ---
@@ -66,7 +66,7 @@ Migración a los estándares OWASP 2026 (plan y decisiones en [`MIGRATION-2026.m
 | **Ágora** | Sin cambios de chequeos: no tiene LLM ni agentes. Solo cambian los enlaces de corrección (BASE-15) y se agregan los scripts de mantenimiento. Mientras no tenga integración con LLM, no recibe chequeos nuevos. |
 | **letiende.co, Comandante** | Igual que Ágora. Sin perfil previo, el primer uso empieza con `profile`. |
 | **ConectaTech** | Igual que Ágora, más el enlace nuevo de PHP-02 (`Path_Traversal_Prevention`) por la faceta `php-app`. |
-| **SGCD** | Sus flujos de n8n llaman a Gemini por HTTP, así que ya activan `llm-integration` (no tienen nodos LangChain). **No activa `ai-agents`**: no hay nodos agente ni *function calling*. Las categorías LLM del reporte se renumeran a 2026. Como no tiene perfil, el primer uso empieza con `profile`. Si algún día incorpora un nodo agente o un servidor MCP, `verify` lo detecta y suma los chequeos `AGT-*`. |
+| **SGCD** | Sus flujos de n8n llaman a Gemini por HTTP, así que ya activan `llm-integration` (no tienen nodos LangChain). **No activa `ai-agents`**: no hay nodos agente ni *function calling*. Las categorías LLM del reporte se renumeran a 2026. Ya tiene perfil confirmado, así que basta con correr `verify`. Si algún día incorpora un nodo agente o un servidor MCP, `verify` lo detecta y suma los chequeos `AGT-*`. |
 
 ---
 
@@ -98,7 +98,7 @@ PR #6. Instalada en los proyectos al 2026-12-07.
 | Proyecto | Qué verá |
 |---|---|
 | **Babel (Melquíades)** | 5 chequeos nuevos en la cola: LLM-06, 08, 09 y 10 quedan `pendiente` hasta revisarlos, y LLM-07 se evalúa solo. En la comparación con la corrida anterior aparecen como chequeos nuevos, no como fallas nuevas, salvo que LLM-07 encuentre algo. El reporte agrega la tabla LLM. Las excepciones aceptadas siguen vigentes porque los IDs no cambian. |
-| **SGCD** | También recibe los 5 chequeos nuevos, porque ya tiene la faceta `llm-integration`. LLM-03 (acciones) y LLM-04 (datos personales a APIs externas) son los más relevantes para sus flujos de n8n. Sin perfil previo, empieza con `profile`. |
+| **SGCD** | También recibe los 5 chequeos nuevos, porque ya tiene la faceta `llm-integration`. LLM-03 (acciones) y LLM-04 (datos personales a APIs externas) son los más relevantes para sus flujos de n8n. Ya tiene perfil confirmado. |
 | **Ágora, letiende.co, Comandante, ConectaTech** | Sin cambios visibles porque no tienen la faceta `llm-integration`. Se puede actualizar ahora o esperar a la 2.0.0. |
 
 **Recomendación (ya aplicada):** actualizar Babel y SGCD a la 1.1.0 antes de la 2.0.0 permitió resolver la cola LLM con la numeración de 2025.
@@ -130,6 +130,6 @@ find "$P/.claude/skills/owasp-security-verification" -name '.*' -not -name . | h
 
 Después:
 
-1. **Con perfil** (Babel, Ágora): corre `verify` y resuelve los ítems nuevos de la cola. Desde la 2.0.0, corre también `profile.mjs propose` para ver si se detectan facetas nuevas (`ai-agents`) y confírmalas con `profile.mjs confirm`.
-2. **Sin perfil** (SGCD, letiende.co, Comandante, ConectaTech): empieza con `profile`, como indica `SKILL.md`.
+1. **Con perfil** (Babel, SGCD, Ágora): corre `verify` y resuelve los ítems nuevos de la cola. Desde la 2.0.0, corre también `profile.mjs propose` para ver si se detectan facetas nuevas (`ai-agents`) y confírmalas con `profile.mjs confirm`.
+2. **Sin perfil** (letiende.co, Comandante, ConectaTech): empieza con `profile`, como indica `SKILL.md`.
 3. Haz commit solo de `.claude/skills/owasp-security-verification/` y, si cambió, de `.owasp/profile.json`. `results.json`, `history/` y `report.*` siguen fuera del repositorio.
