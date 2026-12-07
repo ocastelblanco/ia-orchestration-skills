@@ -1,0 +1,125 @@
+# Changelog: `owasp-security-verification`
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). La skill usa versionado semántico:
+
+- **mayor:** cambia el esquema del catálogo, del perfil o del SARIF;
+- **menor:** chequeos o fuentes nuevas;
+- **parche:** correcciones.
+
+Cada versión explica **qué cambia para los proyectos que tienen la skill instalada** y qué hay que hacer al reemplazarla. El plan de la versión 2.0.0 está en [`MIGRATION-2026.md`](MIGRATION-2026.md).
+
+## Proyectos que usan la skill
+
+Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
+
+| Proyecto | Ruta local | Perfil `.owasp/` | Facetas (confirmadas o detectadas) |
+|---|---|---|---|
+| letiende.co | `LeTiende/letiende.co/letiende.co` | no | baseline, angular-spa, node-backend, serverless-aws, iac, ci-cd |
+| Babel (Melquíades) | `LeTiende/letiende.co/babel` | **sí**, L2 con resultados e historial | baseline, angular-spa, node-backend, serverless-aws, firebase, iac, ci-cd, **llm-integration** (activada a mano) |
+| Ágora | `LeTiende/letiende.co/agora` | **sí**, L2 | baseline, angular-spa, node-backend, serverless-aws, firebase, iac, ci-cd |
+| Comandante | `LeTiende/letiende.co/comandante` | no | baseline, angular-spa, node-backend, firebase, ci-cd |
+| ConectaTech | `ConectaTech/conectatech.co` | no | baseline, angular-spa, node-backend, serverless-aws, php-app, iac |
+| SGCD | `LeTiende/letiende.co/flujo-n8n` | no | baseline, node-backend, serverless-aws, supabase, **llm-integration** (detectada por los nodos `n8n-nodes-langchain`), containers, automation-lowcode, ci-cd |
+
+`aula-virtual` (BASC-Antioquia) también tiene la 1.0.0, aunque no está en la lista de proyectos activos. Si se actualiza, se comporta como Comandante: sin perfil ni faceta LLM.
+
+---
+
+## [Sin publicar]: 2.0.0, en curso
+
+Avance: fase 0 terminada. Lo que sigue describe lo planeado y se confirmará en cada fase.
+
+### Cambios que rompen compatibilidad
+
+- **IDs del LLM Top 10 con año.** `llm_top10` pasa de `["LLM08"]` a `["LLM09:2026", "LLM08:2025"]`. En 2026 se renumeró la lista; por ejemplo, `LLM03` dejó de ser Supply Chain y ahora es Excessive Agency.
+- **La versión por defecto es el LLM Top 10 2026.** Los perfiles anteriores se siguen leyendo. Para conservar la numeración de 2025, agrega `"standards": { "llm_top10": "2025" }` a `profile.json`.
+- **Etiquetas SARIF:** `OWASP-LLM-LLM08:2025` pasa a `OWASP-LLM08:2026`, y se agregan `OWASP-ASI0x:2026` y `AISVS-v1.01-Cx.y.z`.
+
+### Agregado
+
+- **LLM Top 10 2026** (publicado el 2026-08-04), además de la versión 2025.
+- **OWASP AISVS 1.01** como estándar verificable de los chequeos de IA. Reemplaza la mayoría de los `asvs_gap`.
+- **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10): chequeos `AGT-*`, de los cuales 2 son automáticos (herramientas MCP sin versión fijada y shell o `eval` al alcance del agente).
+- `scripts/refresh-cheatsheets.mjs` y `scripts/asvs-drift.mjs`, para detectar cuándo cambian las fuentes.
+- 6 cheat sheets nuevas en el índice. Los enlaces de corrección cambian en:
+  - BASE-15 (CORS): pasa a `CORS_Security`.
+  - PHP-02 (`include` dinámico): pasa a `Path_Traversal_Prevention`.
+  - CTR-06 y CTR-07 (proxy): suman `HTTP_Request_Smuggling_Prevention`.
+
+### Cambiado
+
+- La detección de `llm-integration` también busca los hosts de API de LLM en el código, no solo en JSON. Con eso, Babel queda detectado sin activarlo a mano.
+- LLM-06 pasa de "System Prompt Leakage" a **Hidden Context Exposure** (LLM08:2026). Ahora cubre también las instrucciones del desarrollador, las políticas recuperadas por RAG y los esquemas de herramientas.
+- LLM-01, LLM-02, LLM-07 y LLM-08 amplían lo que revisan según el alcance de 2026: ataques multimodales, código inseguro generado, *slopsquatting* y subversión del ajuste fino.
+
+### Impacto por proyecto
+
+| Proyecto | Qué verá |
+|---|---|
+| **Babel (Melquíades)** | Junto con SGCD, es el que más cambia. Las categorías LLM del reporte se renumeran a 2026. Los asistentes con herramientas propias (`herramientas-asistente.ts`) y un índice vectorial deberían activar `ai-agents` y abrir una cola `AGT-*` nueva. LLM-06 se revisa con el alcance ampliado. Si había code scanning, las etiquetas SARIF cambian. |
+| **Ágora** | Solo cambian los enlaces de corrección (BASE-15) y se agregan los scripts de mantenimiento. Mientras no tenga integración con LLM, no recibe chequeos nuevos. |
+| **letiende.co, Comandante** | Igual que Ágora. Sin perfil previo, el primer uso empieza con `profile`. |
+| **ConectaTech** | Igual que Ágora, más el enlace nuevo de PHP-02 (`Path_Traversal_Prevention`) por la faceta `php-app`. |
+| **SGCD** | Igual que Babel: sus flujos de n8n con nodos LangChain ya activan `llm-integration`, y los nodos agente de n8n activarán `ai-agents`. Las categorías LLM del reporte se renumeran a 2026. Como no tiene perfil, el primer uso empieza con `profile`. |
+
+---
+
+## [1.1.0]: 2026-12-07
+
+PR #6. **Todavía no está instalada en ningún proyecto.**
+
+### Agregado
+
+- Cobertura completa del **OWASP Top 10 for LLM Applications 2025**:
+  - catálogo `references/llm-top10-2025.json`;
+  - campo `llm_top10` en los chequeos `LLM-*`;
+  - el validador exige que las 10 categorías tengan chequeo.
+- Chequeos nuevos de la faceta `llm-integration`:
+  - LLM-06: prompt de sistema sin secretos (LLM07:2025).
+  - LLM-07: carga segura de modelos (LLM03:2025). Es **automático** y usa la regla `llm-model-supply-chain`: falla con `trust_remote_code=True` y deja para revisión `torch.load` sin `weights_only=True`, pickle o joblib, `from_pretrained` sin `revision` y los alias `latest`.
+  - LLM-08: origen de los datos del RAG o del ajuste fino (LLM04:2025).
+  - LLM-09: desinformación (LLM09:2025).
+  - LLM-10: datos sensibles en prompts y trazas (LLM02:2025).
+- El reporte Markdown agrega una tabla por categoría LLM, y el SARIF agrega las etiquetas `OWASP-LLM-LLMxx:2025`.
+- La detección de `llm-integration` reconoce Bedrock, MCP, LangGraph, LlamaIndex, litellm, vllm y huggingface-hub.
+
+### Corregido
+
+- La guía `facets/llm-integration.md` describía LLM-04 distinto de como está en el catálogo.
+
+### Impacto por proyecto
+
+| Proyecto | Qué verá |
+|---|---|
+| **Babel (Melquíades)** | 5 chequeos nuevos en la cola: LLM-06, 08, 09 y 10 quedan `pendiente` hasta revisarlos, y LLM-07 se evalúa solo. En la comparación con la corrida anterior aparecen como chequeos nuevos, no como fallas nuevas, salvo que LLM-07 encuentre algo. El reporte agrega la tabla LLM. Las excepciones aceptadas siguen vigentes porque los IDs no cambian. |
+| **SGCD** | También recibe los 5 chequeos nuevos, porque ya tiene la faceta `llm-integration`. LLM-03 (acciones) y LLM-04 (datos personales a APIs externas) son los más relevantes para sus flujos de n8n. Sin perfil previo, empieza con `profile`. |
+| **Ágora, letiende.co, Comandante, ConectaTech** | Sin cambios visibles porque no tienen la faceta `llm-integration`. Se puede actualizar ahora o esperar a la 2.0.0. |
+
+**Recomendación:** en Babel y SGCD, actualizar ya a la 1.1.0 y dejar la cola LLM resuelta antes de la 2.0.0. Así el cambio de numeración a 2026 se aplica sobre veredictos que ya existen.
+
+---
+
+## [1.0.0]: 2026-10-07
+
+Versión inicial (PR #4 y #5): motor de verificación estática, catálogo de 116 chequeos contra ASVS 5.0.0 y Top 10:2025, 14 guías por faceta, modo live de solo lectura, reporte Markdown y SARIF, y calibración contra el corpus.
+
+---
+
+## Cómo reemplazar la skill en un proyecto
+
+La skill no guarda datos del proyecto en su propio directorio: todo va a `<proyecto>/.owasp/`. Reemplazar `.claude/skills/owasp-security-verification` no borra perfiles, resultados ni excepciones.
+
+```bash
+SKILL_SRC=~/Documents/AgentesIA/ia-orchestration-skills/skills/owasp-security-verification
+P=<ruta-del-proyecto>
+git -C "$P" checkout -b chore/actualiza-owasp-skill
+rsync -a --delete --exclude .omc --exclude .DS_Store "$SKILL_SRC/" "$P/.claude/skills/owasp-security-verification/"
+node "$P/.claude/skills/owasp-security-verification/scripts/validate-catalog.mjs"
+node "$P/.claude/skills/owasp-security-verification/scripts/test.mjs"
+```
+
+Después:
+
+1. **Con perfil** (Babel, Ágora): corre `verify` y resuelve los ítems nuevos de la cola. Desde la 2.0.0, corre también `profile.mjs propose` para ver si se detectan facetas nuevas (`ai-agents`) y confírmalas con `profile.mjs confirm`.
+2. **Sin perfil** (SGCD, letiende.co, Comandante, ConectaTech): empieza con `profile`, como indica `SKILL.md`.
+3. Haz commit solo de `.claude/skills/owasp-security-verification/` y, si cambió, de `.owasp/profile.json`. `results.json`, `history/` y `report.*` siguen fuera del repositorio.
