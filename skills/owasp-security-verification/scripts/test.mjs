@@ -21,6 +21,7 @@ import { validateEvidence } from './findings.mjs';
 import { selectChecks } from './select-checks.mjs';
 import { detect } from './detect-stack.mjs';
 import { catalog, parseArgs } from './lib/catalog.mjs';
+import { diffSlugs, citedSlugs } from './refresh-cheatsheets.mjs';
 import { globToRegExp } from './lib/files.mjs';
 import { finalize, sarif } from './report.mjs';
 import { PROBES, makeClient, runLive } from './live.mjs';
@@ -306,6 +307,14 @@ await test('LLM Top 10 2025: las 10 categorías están definidas y cubiertas, y 
   const covered = new Set(checks.flatMap((c) => c.llm_top10 || []));
   assert.deepEqual(Object.keys(llmTop10.categories).filter((k) => !covered.has(k)), []);
   for (const c of checks.filter((x) => x.id.startsWith('LLM-'))) assert.ok(c.llm_top10?.length, `${c.id} sin llm_top10`);
+});
+
+await test('refresh-cheatsheets: detecta nuevas, eliminadas y citas rotas; el índice local cubre todo lo citado', () => {
+  const d = diffSlugs(['A', 'B', 'C'], ['A', 'C', 'D'], ['B', 'C', 'B']);
+  assert.deepEqual(d, { added: ['D'], removed: ['B'], brokenCitations: ['B'] });
+  const cat = catalog();
+  const idx = new Set(cat.cheatsheets.slugs);
+  assert.deepEqual(citedSlugs(cat).filter((s) => !idx.has(s)), []);
 });
 
 await test('toda regla del catálogo tiene fixture vulnerable y seguro', () => {

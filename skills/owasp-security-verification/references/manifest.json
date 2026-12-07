@@ -184,7 +184,8 @@
         "Query_Parameterization",
         "XML_External_Entity_Prevention",
         "File_Upload",
-        "OS_Command_Injection_Defense"
+        "OS_Command_Injection_Defense",
+        "Path_Traversal_Prevention"
       ]
     },
     "python-web": {
@@ -205,7 +206,8 @@
         "Deserialization",
         "Denial_of_Service",
         "FastAPI_Security",
-        "Django_Security"
+        "Django_Security",
+        "Server_Side_Document_and_Media_Rendering"
       ]
     },
     "llm-integration": {
@@ -333,7 +335,8 @@
         "NodeJS_Docker",
         "Network_Segmentation",
         "Transport_Layer_Security",
-        "HTTP_Strict_Transport_Security"
+        "HTTP_Strict_Transport_Security",
+        "HTTP_Request_Smuggling_Prevention"
       ]
     },
     "iac": {

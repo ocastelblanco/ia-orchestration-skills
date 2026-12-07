@@ -1,6 +1,6 @@
 # Plan de migración a los estándares OWASP 2026
 
-Estado: **Fase 0 terminada (2026-12-07).** Siguientes: fases 1 y 2, que son independientes, y luego la 3.
+Estado: **fases 0 y 1 terminadas (2026-12-07).** Siguientes: fase 2 y luego la 3.
 Los cambios que verá cada proyecto están en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Decisiones tomadas
@@ -62,14 +62,13 @@ Fase 0 ✓ ──┬─ Fase 1 (cheat sheets) ─┐
 
 Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 
-### Fase 1: índice de cheat sheets
+### Fase 1: índice de cheat sheets (hecha)
 
 - Script `scripts/refresh-cheatsheets.mjs` que regenera `cheatsheets.json` desde el repositorio de OWASP y avisa si alguna guía citada desapareció.
 - Reasignar las guías nuevas:
   - `CORS_Security` para el chequeo con la regla `cors-wildcard`.
   - `Path_Traversal_Prevention` para las subidas de archivos y los `include` dinámicos.
-  - `HTTP_Request_Smuggling_Prevention` para la faceta de proxy.
-  - `Server_Side_Document_and_Media_Rendering` para la generación de PDF e imágenes.
+  - `HTTP_Request_Smuggling_Prevention` y `Server_Side_Document_and_Media_Rendering`: ningún chequeo trata ese tema con exactitud, así que se agregaron como lectura de apoyo de las facetas `containers` y `python-web` y no como cheat sheet principal de un chequeo.
 - `React_Security` queda anotada para una futura faceta de React.
 - Hecho cuando: `validate-catalog` y `test.mjs` pasan, y los enlaces de corrección apuntan a las guías nuevas.
 
