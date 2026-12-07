@@ -8,7 +8,7 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { catalog, cheatsheetUrl, asvsKey, parseArgs, isMain } from './lib/catalog.mjs';
+import { catalog, cheatsheetUrl, asvsKey, aisvsKey, llmVersionOf, llmCategories, parseArgs, isMain } from './lib/catalog.mjs';
 import { OUTPUT_DIR } from './lib/files.mjs';
 
 const SEV = { critical: 4, high: 3, medium: 2, low: 1 };
@@ -59,8 +59,15 @@ const asvsLine = (ids) => ids.map((id) => {
   return `\`${id}\` (L${r.level})`;
 }).join(', ');
 
+const aisvsLine = (ids) => ids.map((id) => {
+  const q = catalog().aisvs.requirements[aisvsKey(id)];
+  return `\`${id}\` (L${q.level})`;
+}).join(', ');
+
 export function markdown(doc, fin, d, live) {
-  const { top10, llmTop10 } = catalog();
+  const { top10, llmTop10: llmAll } = catalog();
+  const lv = llmVersionOf(doc.profile);
+  const llmTop10 = llmAll[lv];
   const rows = Object.values(fin);
   const n = (s) => rows.filter((x) => x.status === s).length;
   const verified = n('pass') + n('fail') + n('not-applicable');
@@ -72,7 +79,7 @@ export function markdown(doc, fin, d, live) {
   const sig = Object.entries(doc.profile.signals || {}).filter(([, v]) => v).map(([k]) => k);
   L.push(`| Nivel ASVS | L${doc.profile.level}${sig.length ? ` (señales: ${sig.join(', ')})` : ''}${doc.profile.confirmed ? '' : ' · **perfil sin confirmar**'} |`);
   L.push(`| Facetas | ${doc.profile.facets.join(', ')} |`);
-  L.push(`| Estándares | ASVS ${doc.meta.standards.asvs} · OWASP Top 10:${doc.meta.standards.top10} · OWASP Cheat Sheet Series |`);
+  L.push(`| Estándares | ASVS ${doc.meta.standards.asvs} · OWASP Top 10:${doc.meta.standards.top10} · OWASP LLM Top 10:${lv} · AISVS ${catalog().aisvs.version} · OWASP Cheat Sheet Series |`);
   if (live) L.push(`| Modo live | ${live.urls.join(', ')} (${live.at.slice(0, 10)}) |`);
   L.push('');
   L.push('## Resumen', '');
@@ -87,11 +94,11 @@ export function markdown(doc, fin, d, live) {
     L.push(`| ${k} ${name} | ${c(['fail']) || ''} | ${c(['pass']) || ''} | ${c(['pending', 'not-verified']) || ''} |`);
   }
   L.push('');
-  const llmRows = rows.filter((x) => x.check.llm_top10?.length);
+  const llmRows = rows.filter((x) => llmCategories(x.check, lv).length);
   if (llmRows.length) {
-    L.push('| OWASP LLM Top 10:2025 | Falla | Cumple | Pendiente / no verificado |', '|---|---:|---:|---:|');
+    L.push(`| OWASP LLM Top 10:${lv} | Falla | Cumple | Pendiente / no verificado |`, '|---|---:|---:|---:|');
     for (const [k, name] of Object.entries(llmTop10.categories)) {
-      const r = llmRows.filter((x) => x.check.llm_top10.includes(k));
+      const r = llmRows.filter((x) => llmCategories(x.check, lv).includes(k));
       if (!r.length) continue;
       const c = (s) => r.filter((x) => s.includes(x.status)).length;
       L.push(`| ${k} ${name} | ${c(['fail']) || ''} | ${c(['pass']) || ''} | ${c(['pending', 'not-verified']) || ''} |`);
@@ -105,7 +112,8 @@ export function markdown(doc, fin, d, live) {
   for (const x of fails) {
     const c = x.check;
     L.push(`### ${c.severity.toUpperCase()} · ${c.id} — ${c.title}`, '');
-    L.push(`- **Riesgo:** ${c.top10}:2025 ${top10.categories[c.top10]}${c.llm_top10?.length ? ` · ${c.llm_top10.map((k) => `LLM Top 10 ${k}:2025 ${llmTop10.categories[k]}`).join(', ')}` : ''} · **Fuente:** ${SOURCE[x.source] || x.source}`);
+    L.push(`- **Riesgo:** ${c.top10}:2025 ${top10.categories[c.top10]}${llmCategories(c, lv).length ? ` · ${llmCategories(c, lv).map((k) => `LLM Top 10 ${k}:${lv} ${llmTop10.categories[k]}`).join(', ')}` : ''} · **Fuente:** ${SOURCE[x.source] || x.source}`);
+    if (c.aisvs?.length) L.push(`- **AISVS ${catalog().aisvs.version}:** ${aisvsLine(c.aisvs)}`);
     L.push(`- **ASVS:** ${c.asvs.length ? asvsLine(c.asvs) : '_sin requisito ASVS directo; criterio de la cheat sheet_'}${c.always ? ' · aplicado en todo nivel' : ''}`);
     L.push(`- **Corrección:** [${c.cheatsheet.replace(/_/g, ' ')} Cheat Sheet](${cheatsheetUrl(c.cheatsheet)})`);
     L.push('- **Evidencia:**');
@@ -146,6 +154,7 @@ export function markdown(doc, fin, d, live) {
 }
 
 export function sarif(doc, fin) {
+  const lv = llmVersionOf(doc.profile);
   const fails = Object.values(fin).filter((x) => x.status === 'fail');
   const level = { critical: 'error', high: 'error', medium: 'warning', low: 'note' };
   const score = { critical: '9.5', high: '8.0', medium: '5.5', low: '3.0' };
@@ -160,7 +169,7 @@ export function sarif(doc, fin) {
           id: c.id, name: c.id.replace(/-/g, ''),
           shortDescription: { text: c.title },
           helpUri: cheatsheetUrl(c.cheatsheet),
-          properties: { tags: ['security', `OWASP-${c.top10}:2025`, ...(c.llm_top10 || []).map((k) => `OWASP-LLM-${k}:2025`), ...c.asvs], 'security-severity': score[c.severity] },
+          properties: { tags: ['security', `OWASP-${c.top10}:2025`, ...llmCategories(c, lv).map((k) => `OWASP-${k}:${lv}`), ...(c.aisvs || []), ...c.asvs], 'security-severity': score[c.severity] },
         })),
       } },
       results: fails.flatMap(({ check: c, findings }) => findings.map((f) => ({

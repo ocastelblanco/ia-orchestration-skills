@@ -7,7 +7,7 @@
  * Usage: node scripts/validate-catalog.mjs
  */
 
-import { catalog, asvsKey, isMain } from './lib/catalog.mjs';
+import { catalog, asvsKey, aisvsKey, isMain, LLM_VERSIONS } from './lib/catalog.mjs';
 import { RULES } from './rules/index.mjs';
 import { PROBES } from './live.mjs';
 
@@ -16,7 +16,7 @@ const SEVERITIES = new Set(['critical', 'high', 'medium', 'low']);
 const SIGNALS = new Set(['pii', 'payments', 'custom_auth']);
 
 export function validateCatalog() {
-  const { checks, asvs, top10, llmTop10, cheatsheets, manifest } = catalog();
+  const { checks, asvs, aisvs, top10, llmTop10, cheatsheets, manifest } = catalog();
   const errors = [];
   const ids = new Set();
   const slugs = new Set(cheatsheets.slugs);
@@ -31,8 +31,23 @@ export function validateCatalog() {
     if (!top10.categories[c.top10]) e(`categoría Top 10 inexistente ${c.top10}`);
     if (c.llm_top10 !== undefined) {
       if (!Array.isArray(c.llm_top10) || !c.llm_top10.length) e('llm_top10 debe ser una lista no vacía');
-      for (const k of c.llm_top10 || []) if (!llmTop10.categories[k]) e(`categoría LLM Top 10 inexistente ${k}`);
+      for (const k of c.llm_top10 || []) {
+        const m = /^(LLM\d\d):(\d{4})$/.exec(k);
+        if (!m) { e(`ID LLM Top 10 sin año o mal formado ${k} (usa LLM08:2026)`); continue; }
+        if (!llmTop10[m[2]]) e(`edición del LLM Top 10 desconocida ${k}`);
+        else if (!llmTop10[m[2]].categories[m[1]]) e(`categoría LLM Top 10 inexistente ${k}`);
+      }
+      for (const ver of LLM_VERSIONS) if (!(c.llm_top10 || []).some((k) => k.endsWith(`:${ver}`))) e(`llm_top10 sin categoría de la edición ${ver}`);
     } else if (c.id.startsWith('LLM-')) e('chequeo LLM-* sin llm_top10');
+    if (c.aisvs !== undefined) {
+      const lv = [];
+      for (const id of c.aisvs) {
+        if (!/^v1\.01-C\d+\.\d+\.\d+$/.test(id)) { e(`formato AISVS inválido ${id}`); continue; }
+        const req = aisvs.requirements[aisvsKey(id)];
+        if (!req) e(`requisito AISVS inexistente ${id}`); else lv.push(req.level);
+      }
+      if (lv.length && c.level < Math.min(...lv) && !c.always) e(`nivel L${c.level} menor que el de sus requisitos AISVS (L${Math.min(...lv)})`);
+    } else if (c.id.startsWith('LLM-')) e('chequeo LLM-* sin aisvs');
     if (!slugs.has(c.cheatsheet)) e(`cheat sheet inexistente ${c.cheatsheet}`);
     if (c.when && !SIGNALS.has(c.when)) e(`señal desconocida ${c.when}`);
     if (!c.facets?.length) e('sin facetas');
@@ -64,7 +79,9 @@ export function validateCatalog() {
   }
   // Every OWASP LLM Top 10 category must be covered by at least one check.
   const covered = new Set(checks.flatMap((c) => c.llm_top10 || []));
-  for (const k of Object.keys(llmTop10.categories)) if (!covered.has(k)) errors.push(`LLM Top 10 ${k} sin ningún chequeo`);
+  for (const [ver, def] of Object.entries(llmTop10)) {
+    for (const k of Object.keys(def.categories)) if (!covered.has(`${k}:${ver}`)) errors.push(`LLM Top 10 ${k}:${ver} sin ningún chequeo`);
+  }
   return { errors, total: checks.length };
 }
 

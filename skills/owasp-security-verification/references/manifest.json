@@ -260,6 +260,16 @@
               "**/*.json"
             ],
             "pattern": "\"@n8n/n8n-nodes-langchain\\.|generativelanguage\\.googleapis\\.com|api\\.openai\\.com|api\\.anthropic\\.com"
+          },
+          {
+            "files": [
+              "**/*.ts",
+              "**/*.js",
+              "**/*.mjs",
+              "**/*.py",
+              "**/*.php"
+            ],
+            "pattern": "generativelanguage\\.googleapis\\.com|api\\.openai\\.com|api\\.anthropic\\.com|bedrock-runtime[.\\w-]*\\.amazonaws\\.com|api\\.mistral\\.ai|api\\.cohere\\.(com|ai)|localhost:11434|:11434/api"
           }
         ]
       },
