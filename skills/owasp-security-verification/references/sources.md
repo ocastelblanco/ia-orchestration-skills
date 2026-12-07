@@ -23,6 +23,15 @@ node scripts/refresh-cheatsheets.mjs          # compara con el repositorio de OW
 node scripts/refresh-cheatsheets.mjs --write  # regenera references/cheatsheets.json
 ```
 
+## Avisar de cambios en ASVS
+
+```bash
+node scripts/asvs-drift.mjs                 # compara el índice fijado con el release `latest` (versión preliminar de master)
+node scripts/asvs-drift.mjs --tag v5.0.1_release   # o con un release concreto
+```
+
+Sale con código 1 si algún requisito citado por el catálogo cambió de texto, nivel o ID. No migra nada.
+
 ## Regenerar el índice de ASVS
 
 ```bash

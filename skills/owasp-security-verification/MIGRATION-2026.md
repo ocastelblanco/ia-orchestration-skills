@@ -1,6 +1,6 @@
 # Plan de migración a los estándares OWASP 2026
 
-Estado: **fases 0 y 1 terminadas (2026-12-07).** Siguientes: fase 2 y luego la 3.
+Estado: **fases 0, 1 y 2 terminadas (2026-12-07).** Sigue la fase 3.
 Los cambios que verá cada proyecto están en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Decisiones tomadas
@@ -72,11 +72,13 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 - `React_Security` queda anotada para una futura faceta de React.
 - Hecho cuando: `validate-catalog` y `test.mjs` pasan, y los enlaces de corrección apuntan a las guías nuevas.
 
-### Fase 2: alerta de desfase de ASVS
+### Fase 2: alerta de desfase de ASVS (hecha)
 
 - Script `scripts/asvs-drift.mjs`: descarga el CSV del *release* `latest`, lo compara con `asvs-5.0.0.json` y lista los requisitos citados por el catálogo que cambiaron de texto, de nivel o de ID.
 - No migra nada: solo advierte antes de que salga una 5.0.1 o una 5.1.
 - Hecho cuando: el script corre contra la versión preliminar actual y su salida queda documentada en `sources.md`.
+- Resultado al 2026-12-07 contra `latest`: 0 requisitos nuevos o ausentes, 0 cambios de nivel y 3 requisitos citados con cambios solo de redacción (`re-authentication` pasó a `reauthentication` en 7.2.4, 7.3.1 y 7.3.2). No hay nada que migrar.
+- El script ignora los marcadores editoriales `[P:GRAMMAR]` que la versión preliminar antepone a algunos requisitos, y clasifica como editorial lo que solo cambia en guiones o mayúsculas.
 
 ### Fase 3: LLM Top 10 2026 y AISVS (cambia el esquema)
 

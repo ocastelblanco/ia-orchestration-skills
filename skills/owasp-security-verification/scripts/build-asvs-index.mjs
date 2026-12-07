@@ -37,10 +37,9 @@ export function parseCsv(text) {
   return rows;
 }
 
-function main() {
-  const csvPath = process.argv[2];
-  if (!csvPath) { console.error('Usage: build-asvs-index.mjs <asvs.csv>'); process.exit(2); }
-  const [header, ...rows] = parseCsv(readFileSync(csvPath, 'utf8').replace(/^﻿/, ''));
+/** CSV text -> { chapters, requirements } keyed like references/asvs-*.json (`1.2.4`). */
+export function indexFromCsv(csvText) {
+  const [header, ...rows] = parseCsv(csvText.replace(/^\uFEFF/, ''));
   const col = Object.fromEntries(header.map((h, i) => [h, i]));
   const requirements = {};
   const chapters = {};
@@ -50,9 +49,17 @@ function main() {
     requirements[id] = {
       level: Number(r[col.L]),
       section: r[col.section_name],
-      text: r[col.req_description].replace(/^Verify that /, ''),
+      // Newer builds prefix some rows with editorial markers such as `[P:GRAMMAR]`.
+      text: r[col.req_description].replace(/^(\[P:[A-Z]+\]\s*)+/, '').replace(/^Verify that /, ''),
     };
   }
+  return { chapters, requirements };
+}
+
+function main() {
+  const csvPath = process.argv[2];
+  if (!csvPath) { console.error('Usage: build-asvs-index.mjs <asvs.csv>'); process.exit(2); }
+  const { chapters, requirements } = indexFromCsv(readFileSync(csvPath, 'utf8'));
   const out = {
     standard: 'OWASP ASVS',
     version: VERSION,
