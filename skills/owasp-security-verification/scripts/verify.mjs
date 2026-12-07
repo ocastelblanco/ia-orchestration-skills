@@ -11,7 +11,7 @@
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { catalog, parseArgs, isMain } from './lib/catalog.mjs';
+import { catalog, parseArgs, isMain, llmVersionOf } from './lib/catalog.mjs';
 import { OUTPUT_DIR, matchAny } from './lib/files.mjs';
 import { loadProfile, profileFromDetection } from './lib/profile.mjs';
 import { detect } from './detect-stack.mjs';
@@ -58,7 +58,7 @@ export async function verify(root, { scope, level, out, tools = true } = {}) {
   const doc = {
     meta: {
       at: new Date().toISOString(), root, scope: scope || null, tool: 'owasp-security-verification', schema: 1,
-      standards: { asvs: catalog().asvs.version, top10: catalog().top10.version },
+      standards: { asvs: catalog().asvs.version, top10: catalog().top10.version, llm_top10: llmVersionOf(profile), aisvs: catalog().aisvs.version },
       scanned_files: ctx.files.length, suppressed_inline: ctx.suppressed,
     },
     profile,
@@ -78,7 +78,7 @@ export function summary({ doc, file, profileConfirmed }) {
   const { checks: byId } = { checks: Object.fromEntries(catalog().checks.map((c) => [c.id, c])) };
   const count = (s) => Object.values(doc.results).filter((r) => r.status === s).length;
   const lines = [];
-  lines.push(`Verificación OWASP · ${doc.profile.project} · L${doc.profile.level} · ${doc.meta.scanned_files} archivos · ASVS ${doc.meta.standards.asvs} / Top 10:${doc.meta.standards.top10}`);
+  lines.push(`Verificación OWASP · ${doc.profile.project} · L${doc.profile.level} · ${doc.meta.scanned_files} archivos · ASVS ${doc.meta.standards.asvs} / Top 10:${doc.meta.standards.top10} / LLM Top 10:${doc.meta.standards.llm_top10}`);
   if (!profileConfirmed) lines.push('⚠ Perfil sin confirmar: revisa .owasp/profile.proposed.json con el usuario (nivel, facetas, señales).');
   if (doc.profile.facets_added?.length) lines.push(`⚠ Facetas nuevas desde la última confirmación: ${doc.profile.facets_added.join(', ')}`);
   lines.push(`Chequeos: ${doc.checks.length} · fail ${count('fail')} · pass ${count('pass')} · por revisar ${doc.queue.length} · no verificado ${count('not-verified')} · n/a ${count('not-applicable')}`);

@@ -1,6 +1,6 @@
 # Plan de migración a los estándares OWASP 2026
 
-Estado: **fases 0, 1 y 2 terminadas (2026-12-07).** Sigue la fase 3.
+Estado: **fases 0 a 3 terminadas (2026-12-07).** Sigue la fase 4.
 Los cambios que verá cada proyecto están en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Decisiones tomadas
@@ -80,7 +80,7 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 - Resultado al 2026-12-07 contra `latest`: 0 requisitos nuevos o ausentes, 0 cambios de nivel y 3 requisitos citados con cambios solo de redacción (`re-authentication` pasó a `reauthentication` en 7.2.4, 7.3.1 y 7.3.2). No hay nada que migrar.
 - El script ignora los marcadores editoriales `[P:GRAMMAR]` que la versión preliminar antepone a algunos requisitos, y clasifica como editorial lo que solo cambia en guiones o mayúsculas.
 
-### Fase 3: LLM Top 10 2026 y AISVS (cambia el esquema)
+### Fase 3: LLM Top 10 2026 y AISVS (cambia el esquema) (hecha)
 
 - `references/llm-top10-2026.json`, generado desde `2026/final/`.
 - `llm_top10` pasa a IDs con año: `["LLM09:2026", "LLM02:2026", "LLM08:2025", "LLM02:2025"]`. Se migran los 10 chequeos con la tabla de arriba.
@@ -94,6 +94,8 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 - Ajustar el alcance de LLM-01, LLM-07 (*slopsquatting*, artefactos de modelo sin verificar), LLM-08 y LLM-02 a lo que ahora cubre cada categoría de 2026.
 - Detección: buscar los hosts de API de LLM también en el código (`*.ts`, `*.js`, `*.mjs`, `*.py`, `*.php`), no solo en JSON.
 - Hecho cuando: hay pruebas de cobertura por versión y de selección de versión en el perfil, y Babel queda detectado como `llm-integration` sin activarlo a mano.
+- Verificado el 2026-12-07: la detección sobre Babel y SGCD encuentra `llm-integration` en el código; `verify` + `report` sobre Babel (salida en una carpeta temporal, sin tocar su `.owasp/`) generan el reporte con la tabla LLM Top 10:2026 y AISVS 1.01.
+- **Quedó para la fase 4:** las etiquetas `OWASP-ASI0x:2026` de SARIF y la lectura de los mapeos oficiales ASI↔LLM de `final/mappings/`.
 
 ### Fase 4: Agentic Top 10 2026 (faceta `ai-agents`)
 

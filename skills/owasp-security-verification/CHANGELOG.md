@@ -27,18 +27,20 @@ Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
 
 ## [Sin publicar]: 2.0.0, en curso
 
-Avance: fases 0, 1 y 2 terminadas. Lo que sigue describe lo planeado y se confirmará en cada fase.
+Avance: fases 0, 1, 2 y 3 terminadas. Lo de la faceta `ai-agents` (fase 4) sigue siendo un plan.
 
 ### Cambios que rompen compatibilidad
 
-- **IDs del LLM Top 10 con año.** `llm_top10` pasa de `["LLM08"]` a `["LLM09:2026", "LLM08:2025"]`. En 2026 se renumeró la lista; por ejemplo, `LLM03` dejó de ser Supply Chain y ahora es Excessive Agency.
-- **La versión por defecto es el LLM Top 10 2026.** Los perfiles anteriores se siguen leyendo. Para conservar la numeración de 2025, agrega `"standards": { "llm_top10": "2025" }` a `profile.json`.
-- **Etiquetas SARIF:** `OWASP-LLM-LLM08:2025` pasa a `OWASP-LLM08:2026`, y se agregan `OWASP-ASI0x:2026` y `AISVS-v1.01-Cx.y.z`.
+- **IDs del LLM Top 10 con año** (hecho, fase 3). `llm_top10` pasa de `["LLM08"]` a `["LLM08:2025", "LLM09:2026"]`. En 2026 se renumeró la lista; por ejemplo, `LLM03` dejó de ser Supply Chain y ahora es Excessive Agency.
+- **La edición por defecto es el LLM Top 10 2026.** Los perfiles anteriores se siguen leyendo sin cambios y pasan a reportar 2026. Para conservar la numeración de 2025: `node scripts/profile.mjs confirm --root <p> --llm-top10 2025` (guarda `"standards": { "llm_top10": "2025" }` en `profile.json`).
+- **Etiquetas SARIF:** `OWASP-LLM-LLM08:2025` pasa a `OWASP-LLM08:2026` (o `:2025` si el perfil lo fija), y se agregan las etiquetas `v1.01-Cx.y.z` de AISVS. Las etiquetas `OWASP-ASI0x:2026` llegan con la fase 4.
+- **`results.json`:** `meta.standards` suma `llm_top10` y `aisvs`. Los `results.json` e historiales anteriores se conservan y siguen siendo legibles.
 
 ### Agregado
 
-- **LLM Top 10 2026** (publicado el 2026-08-04), además de la versión 2025.
-- **OWASP AISVS 1.01** como estándar verificable de los chequeos de IA. Reemplaza la mayoría de los `asvs_gap`.
+- **LLM Top 10 2026** (publicado el 2026-08-04, `references/llm-top10-2026.json`), además de la edición 2025. El validador exige que las 10 categorías de **cada** edición tengan chequeo.
+- **OWASP AISVS 1.01** (213 requisitos activos) como estándar verificable de los chequeos `LLM-*`: campo `aisvs` (`v1.01-C9.2.1`), índice `references/aisvs-1.01.json` y `scripts/build-aisvs-index.mjs`. El reporte lista los requisitos AISVS de cada falla. ASVS sigue citándose donde aplica (`asvs_gap` se mantiene en LLM-01, 03, 08 y 09, porque ASVS no tiene requisito equivalente).
+- `profile.mjs confirm --llm-top10 2025|2026` para elegir la edición del reporte.
 - **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10): chequeos `AGT-*`, de los cuales 2 son automáticos (herramientas MCP sin versión fijada y shell o `eval` al alcance del agente).
 - `scripts/refresh-cheatsheets.mjs` (hecho, fase 1) y `scripts/asvs-drift.mjs` (hecho, fase 2), para detectar cuándo cambian las fuentes.
 - Índice de cheat sheets con 143 guías (6 nuevas). Los enlaces de corrección cambian en:
@@ -49,15 +51,15 @@ Avance: fases 0, 1 y 2 terminadas. Lo que sigue describe lo planeado y se confir
 
 ### Cambiado
 
-- La detección de `llm-integration` también busca los hosts de API de LLM en el código, no solo en JSON. Con eso, Babel queda detectado sin activarlo a mano.
-- LLM-06 pasa de "System Prompt Leakage" a **Hidden Context Exposure** (LLM08:2026). Ahora cubre también las instrucciones del desarrollador, las políticas recuperadas por RAG y los esquemas de herramientas.
-- LLM-01, LLM-02, LLM-07 y LLM-08 amplían lo que revisan según el alcance de 2026: ataques multimodales, código inseguro generado, *slopsquatting* y subversión del ajuste fino.
+- La detección de `llm-integration` también busca los hosts de API de LLM (Gemini, OpenAI, Anthropic, Bedrock, Mistral, Cohere, Ollama) en el código (`*.ts`, `*.js`, `*.mjs`, `*.py`, `*.php`), no solo en JSON. Con eso, Babel queda detectado sin activarlo a mano.
+- LLM-06 pasa de "System Prompt Leakage" a **Hidden Context Exposure** (LLM08:2026). Ahora revisa también las instrucciones del desarrollador, las políticas recuperadas por RAG y los esquemas de herramientas, y asume que ese contexto puede extraerse.
+- LLM-01 (instrucciones ocultas en imágenes o audio), LLM-02 (código generado sin revisión y destinos como terminales o URLs que se cargan solas), LLM-05 (limitar tokens y costo, no solo peticiones) y LLM-08 (ajuste fino con datos de usuarios) amplían lo que revisan según el alcance de 2026. LLM-07, que es automático, no cambia: *slopsquatting* y artefactos de modelo sin verificar no se detectan con reglas estáticas.
 
 ### Impacto por proyecto
 
 | Proyecto | Qué verá |
 |---|---|
-| **Babel (Melquíades)** | Junto con SGCD, es el que más cambia. Las categorías LLM del reporte se renumeran a 2026. Los asistentes con herramientas propias (`herramientas-asistente.ts`) y un índice vectorial deberían activar `ai-agents` y abrir una cola `AGT-*` nueva. LLM-06 se revisa con el alcance ampliado. Si había code scanning, las etiquetas SARIF cambian. |
+| **Babel (Melquíades)** | Junto con SGCD, es el que más cambia. Las categorías LLM del reporte se renumeran a 2026 y cada falla LLM lista sus requisitos AISVS. La faceta `llm-integration` se detecta sola (antes había que activarla a mano). LLM-06 se revisa con el alcance ampliado. Con la fase 4, los asistentes con herramientas propias (`herramientas-asistente.ts`) activarán `ai-agents`. Si había code scanning, las etiquetas SARIF cambian. |
 | **Ágora** | Solo cambian los enlaces de corrección (BASE-15) y se agregan los scripts de mantenimiento. Mientras no tenga integración con LLM, no recibe chequeos nuevos. |
 | **letiende.co, Comandante** | Igual que Ágora. Sin perfil previo, el primer uso empieza con `profile`. |
 | **ConectaTech** | Igual que Ágora, más el enlace nuevo de PHP-02 (`Path_Traversal_Prevention`) por la faceta `php-app`. |
@@ -67,7 +69,7 @@ Avance: fases 0, 1 y 2 terminadas. Lo que sigue describe lo planeado y se confir
 
 ## [1.1.0]: 2026-12-07
 
-PR #6. **Todavía no está instalada en ningún proyecto.**
+PR #6. Instalada en los proyectos al 2026-12-07.
 
 ### Agregado
 

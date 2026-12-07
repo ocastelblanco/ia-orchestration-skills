@@ -12,7 +12,7 @@
  */
 
 import { resolve } from 'node:path';
-import { catalog, parseArgs, isMain } from './lib/catalog.mjs';
+import { catalog, parseArgs, isMain, LLM_VERSIONS } from './lib/catalog.mjs';
 import { detect } from './detect-stack.mjs';
 import { loadProfile, profileFromDetection, saveProfile, profilePath } from './lib/profile.mjs';
 
@@ -31,6 +31,11 @@ if (isMain(import.meta.url)) {
     const p = current || profileFromDetection(detect(root, { scope: args.scope }));
     if (args.level) p.level = Number(args.level);
     if (![1, 2, 3].includes(p.level)) { console.error('Nivel inválido'); process.exit(2); }
+    if (args['llm-top10'] !== undefined) {
+      const v = String(args['llm-top10']);
+      if (!LLM_VERSIONS.includes(v)) { console.error(`--llm-top10 debe ser ${LLM_VERSIONS.join(' o ')}`); process.exit(2); }
+      p.standards = { ...p.standards, llm_top10: v };
+    }
     const disable = list(args.disable);
     const unknown = disable.filter((f) => !catalog().manifest.facets[f]);
     if (unknown.length) { console.error(`Facetas desconocidas: ${unknown.join(', ')}`); process.exit(2); }

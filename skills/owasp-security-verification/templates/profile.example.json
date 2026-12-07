@@ -4,6 +4,7 @@
   "confirmed": true,
   "confirmed_at": "2026-10-07",
   "level": 2,
+  "standards": { "llm_top10": "2026" },
   "signals": { "pii": true, "payments": false, "custom_auth": false },
   "facets": ["baseline", "angular-spa", "node-backend", "serverless-aws", "firebase", "iac", "ci-cd"],
   "facets_disabled": [],

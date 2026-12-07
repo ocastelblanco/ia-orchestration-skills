@@ -20,12 +20,13 @@ import { validateCatalog } from './validate-catalog.mjs';
 import { validateEvidence } from './findings.mjs';
 import { selectChecks } from './select-checks.mjs';
 import { detect } from './detect-stack.mjs';
-import { catalog, parseArgs } from './lib/catalog.mjs';
+import { catalog, parseArgs, llmVersionOf, llmCategories } from './lib/catalog.mjs';
+import { parseChapter } from './build-aisvs-index.mjs';
 import { diffSlugs, citedSlugs } from './refresh-cheatsheets.mjs';
 import { driftReport } from './asvs-drift.mjs';
 import { indexFromCsv } from './build-asvs-index.mjs';
 import { globToRegExp } from './lib/files.mjs';
-import { finalize, sarif } from './report.mjs';
+import { finalize, sarif, markdown } from './report.mjs';
 import { PROBES, makeClient, runLive } from './live.mjs';
 import { createServer } from 'node:http';
 
@@ -303,12 +304,38 @@ await test('checks.json es válido contra ASVS 5.0.0, Top 10:2025 y cheat sheets
   assert.deepEqual(errors, []);
 });
 
-await test('LLM Top 10 2025: las 10 categorías están definidas y cubiertas, y cada chequeo LLM-* se mapea', () => {
+await test('LLM Top 10: cada edición (2025 y 2026) tiene sus 10 categorías cubiertas y cada chequeo LLM-* se mapea con año y AISVS', () => {
   const { llmTop10, checks } = catalog();
-  assert.equal(Object.keys(llmTop10.categories).length, 10);
   const covered = new Set(checks.flatMap((c) => c.llm_top10 || []));
-  assert.deepEqual(Object.keys(llmTop10.categories).filter((k) => !covered.has(k)), []);
-  for (const c of checks.filter((x) => x.id.startsWith('LLM-'))) assert.ok(c.llm_top10?.length, `${c.id} sin llm_top10`);
+  for (const [ver, def] of Object.entries(llmTop10)) {
+    assert.equal(Object.keys(def.categories).length, 10, ver);
+    assert.deepEqual(Object.keys(def.categories).filter((k) => !covered.has(`${k}:${ver}`)), [], `edición ${ver}`);
+  }
+  for (const c of checks.filter((x) => x.id.startsWith('LLM-'))) {
+    assert.ok(c.llm_top10?.length && c.aisvs?.length, `${c.id} sin llm_top10 o aisvs`);
+    assert.ok(c.llm_top10.every((k) => /^LLM\d\d:\d{4}$/.test(k)), `${c.id} con ID sin año`);
+  }
+});
+
+await test('llmVersionOf: 2026 por defecto, respeta el perfil y rechaza ediciones desconocidas; llmCategories filtra por edición', () => {
+  assert.equal(llmVersionOf(null), '2026');
+  assert.equal(llmVersionOf({}), '2026');
+  assert.equal(llmVersionOf({ standards: { llm_top10: '2025' } }), '2025');
+  assert.throws(() => llmVersionOf({ standards: { llm_top10: '2024' } }), /inválido/);
+  const c = catalog().checks.find((x) => x.id === 'LLM-04');
+  assert.deepEqual(llmCategories(c, '2025'), ['LLM08', 'LLM02']);
+  assert.deepEqual(llmCategories(c, '2026'), ['LLM09', 'LLM02']);
+});
+
+await test('AISVS 1.01: 213 requisitos activos (57 L1, 110 L2, 46 L3) y parseChapter omite los eliminados', () => {
+  const reqs = Object.values(catalog().aisvs.requirements);
+  assert.equal(reqs.length, 213);
+  assert.deepEqual([1, 2, 3].map((l) => reqs.filter((r) => r.level === l).length), [57, 110, 46]);
+  const md = '# C9 Agentes\n\n## C9.1 Cuotas\n\n| # | Description | Level |\n| :-: | --- | :-: |\n| **9.1.1** | **Verify that** hay cuotas. | 1 |\n| **9.1.2** | Requirement removed. | |\n';
+  const c = parseChapter(md);
+  assert.deepEqual(Object.keys(c.requirements), ['9.1.1']);
+  assert.equal(c.requirements['9.1.1'].text, 'hay cuotas.');
+  assert.equal(c.requirements['9.1.1'].section, 'Cuotas');
 });
 
 await test('refresh-cheatsheets: detecta nuevas, eliminadas y citas rotas; el índice local cubre todo lo citado', () => {
@@ -495,6 +522,30 @@ await test('reporte: un veredicto del agente reemplaza el estado y la evidencia;
   assert.equal(s.runs[0].results[0].ruleId, 'BASE-19');
   assert.ok(s.runs[0].tool.driver.rules[0].properties.tags.includes('OWASP-A01:2025'));
   assert.ok(s.runs[0].tool.driver.rules[0].properties.tags.includes('v5.0.0-8.3.1'));
+});
+
+await test('reporte y SARIF usan la edición del LLM Top 10 del perfil (2026 por defecto) e incluyen AISVS', () => {
+  const base = { checks: ['LLM-04'], results: { 'LLM-04': { status: 'pending', findings: [], source: 'agent' } },
+    verdicts: { 'LLM-04': { status: 'fail', evidence: [{ file: 'rag.ts', line: 7, snippet: 'search(q)' }], note: 'Sin filtro por usuario' } } };
+  const at = { at: '2026-12-07T00:00:00Z', standards: { asvs: '5.0.0', top10: '2025', llm_top10: '2026', aisvs: '1.01' }, scanned_files: 1 };
+  const mk = (standards) => ({ ...base, meta: at, profile: { project: 'p', level: 2, facets: ['llm-integration'], signals: {}, standards } });
+  for (const [std, ver, cats] of [[undefined, '2026', ['LLM09', 'LLM02']], [{ llm_top10: '2025' }, '2025', ['LLM08', 'LLM02']]]) {
+    const doc = mk(std);
+    const fin = finalize(doc, null);
+    const tags = sarif(doc, fin).runs[0].tool.driver.rules[0].properties.tags;
+    for (const k of cats) assert.ok(tags.includes(`OWASP-${k}:${ver}`), `${ver}: falta OWASP-${k}:${ver} en ${tags}`);
+    assert.ok(tags.includes('v1.01-C5.2.2'));
+    assert.ok(!tags.some((x) => x.endsWith(ver === '2026' ? ':2025' : ':2026') && x.startsWith('OWASP-LLM')));
+    const md = markdown(doc, fin, null, null);
+    assert.ok(md.includes(`OWASP LLM Top 10:${ver}`) && md.includes('AISVS 1.01') && md.includes('v1.01-C5.2.2'));
+  }
+});
+
+await test('detecta llm-integration por llamadas a APIs de LLM en el código (fetch a Gemini sin SDK)', () => {
+  const root = project({ 'server/gemini.ts': "const HOST = 'https://generativelanguage.googleapis.com';\nexport const call = () => fetch(`${HOST}/v1beta/models/x:generateContent`);\n", 'package.json': '{"dependencies":{"express":"4"}}' });
+  assert.ok(detect(root).facets['llm-integration'], 'debe detectar la faceta');
+  const sin = project({ 'server/app.ts': 'export const x = 1;\n', 'package.json': '{"dependencies":{"express":"4"}}' });
+  assert.ok(!detect(sin).facets['llm-integration']);
 });
 
 group('Modo live contra un servidor local (sin red externa)');
