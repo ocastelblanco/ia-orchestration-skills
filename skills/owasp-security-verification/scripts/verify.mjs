@@ -58,7 +58,7 @@ export async function verify(root, { scope, level, out, tools = true } = {}) {
   const doc = {
     meta: {
       at: new Date().toISOString(), root, scope: scope || null, tool: 'owasp-security-verification', schema: 1,
-      standards: { asvs: catalog().asvs.version, top10: catalog().top10.version, llm_top10: llmVersionOf(profile), aisvs: catalog().aisvs.version },
+      standards: { asvs: catalog().asvs.version, top10: catalog().top10.version, llm_top10: llmVersionOf(profile), agentic_top10: catalog().agentic.version, aisvs: catalog().aisvs.version },
       scanned_files: ctx.files.length, suppressed_inline: ctx.suppressed,
     },
     profile,

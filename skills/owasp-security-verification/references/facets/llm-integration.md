@@ -19,4 +19,4 @@ ASVS 5.0 no tiene un capítulo de LLM. Esta faceta cubre las 10 categorías del 
 | LLM-09 desinformación | LLM07 Misinformation (LLM09) | C7.2.1, C7.4.1, C12.3.2 | Decisiones con efecto real: citas de fuentes, validación contra datos o revisión humana; la interfaz indica que el contenido es generado. |
 | LLM-10 datos sensibles | LLM02 Sensitive Information Disclosure (LLM02) | C5.2.3, C8.2.1, C9.5.3 | Prompts y trazas sin datos personales ni secretos innecesarios; el contexto pertenece a quien consulta. |
 
-Los IDs `LLM-01`…`LLM-10` son de esta skill; las categorías del estándar se escriben `LLM01:2026` o `LLM01:2025`. Lo agéntico (memoria persistente, MCP, comunicación entre agentes) pertenece al Agentic Top 10 y se cubrirá con la faceta `ai-agents`.
+Los IDs `LLM-01`…`LLM-10` son de esta skill; las categorías del estándar se escriben `LLM01:2026` o `LLM01:2025`. Lo agéntico (herramientas que el modelo invoca, memoria persistente, MCP, comunicación entre agentes) pertenece al Agentic Top 10 y se cubre con la faceta [`ai-agents`](ai-agents.md).

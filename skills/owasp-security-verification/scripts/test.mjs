@@ -113,6 +113,14 @@ const FIXTURES = {
     bad: { 'a.py': 'm = AutoModel.from_pretrained("org/m", trust_remote_code=True)\nw = torch.load("w.bin")\n' },
     good: { 'a.py': 'm = AutoModel.from_pretrained("org/m", revision="3f2a9c1")\nw = torch.load("w.bin", weights_only=True)\n' },
   },
+  'agent-mcp-unpinned': {
+    bad: { '.mcp.json': '{"mcpServers":{"fs":{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem","/data"]},"git":{"command":"uvx","args":["mcp-server-git"]}}}\n' },
+    good: { '.mcp.json': '{"mcpServers":{"fs":{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem@2025.8.21","/data"]},"git":{"command":"uvx","args":["mcp-server-git==2025.9.25"]}}}\n', 'package.json': '{"scripts":{"x":"npx -y rimraf dist"}}\n' },
+  },
+  'agent-code-exec': {
+    bad: { 'wf/agente.json': '{"nodes":[{"name":"Agente","type":"@n8n/n8n-nodes-langchain.agent","parameters":{}},{"name":"Shell","type":"n8n-nodes-base.executeCommand","parameters":{"command":"={{ $json.cmd }}"}}]}\n' },
+    good: { 'wf/agente.json': '{"nodes":[{"name":"Agente","type":"@n8n/n8n-nodes-langchain.agent","parameters":{}},{"name":"Buscar","type":"n8n-nodes-base.httpRequest","parameters":{}}]}\n', 'ops.js': "import { execSync } from 'node:child_process';\nexecSync('git status');\n" },
+  },
   'xml-external-entities': {
     bad: { 'a.php': '<?php $d->loadXML($x, LIBXML_NOENT);\n' },
     good: { 'a.php': '<?php $d->loadXML($x);\n' },
@@ -315,6 +323,40 @@ await test('LLM Top 10: cada edición (2025 y 2026) tiene sus 10 categorías cub
     assert.ok(c.llm_top10?.length && c.aisvs?.length, `${c.id} sin llm_top10 o aisvs`);
     assert.ok(c.llm_top10.every((k) => /^LLM\d\d:\d{4}$/.test(k)), `${c.id} con ID sin año`);
   }
+});
+
+await test('Agentic Top 10 2026: las 10 categorías ASI tienen chequeo y cada AGT-* declara ASI y AISVS', () => {
+  const { agentic, checks } = catalog();
+  assert.equal(Object.keys(agentic.categories).length, 10);
+  const covered = new Set(checks.flatMap((c) => c.agentic_top10 || []));
+  assert.deepEqual(Object.keys(agentic.categories).filter((k) => !covered.has(`${k}:2026`)), []);
+  const agt = checks.filter((c) => c.id.startsWith('AGT-'));
+  assert.equal(agt.length, 10);
+  assert.ok(agt.every((c) => c.facets.join() === 'ai-agents' && c.agentic_top10?.length && c.aisvs?.length));
+  assert.equal(agt.filter((c) => c.type === 'auto').length, 2);
+});
+
+await test('detecta ai-agents por MCP, nodos agente de n8n y function calling; no por un chatbot sin herramientas', () => {
+  const mcp = project({ '.mcp.json': '{"mcpServers":{}}\n', 'package.json': '{}' });
+  const n8n = project({ 'wf/a.json': '{"nodes":[{"type":"@n8n/n8n-nodes-langchain.agent"}]}\n' });
+  const fc = project({ 'server/gemini.ts': "const body = { tool_choice: { allowed_tools: { mode: 'any' } } };\n", 'package.json': '{}' });
+  const sdk = project({ 'package.json': '{"dependencies":{"@modelcontextprotocol/sdk":"1.0.0"}}' });
+  for (const r of [mcp, n8n, fc, sdk]) assert.ok(detect(r).facets['ai-agents'], 'debe detectar ai-agents');
+  const chat = project({ 'server/chat.ts': "fetch('https://generativelanguage.googleapis.com/v1beta/models/x:generateContent');\n", 'package.json': '{}' });
+  const d = detect(chat);
+  assert.ok(d.facets['llm-integration'] && !d.facets['ai-agents']);
+});
+
+await test('reporte y SARIF incluyen el Agentic Top 10 de los chequeos AGT-*', () => {
+  const doc = {
+    checks: ['AGT-04'], results: { 'AGT-04': { status: 'fail', findings: [{ file: '.mcp.json', line: 1, snippet: 'npx -y x', confidence: 'high', message: 'sin versión' }], source: 'rule' } }, verdicts: {},
+    meta: { at: '2026-12-07T00:00:00Z', standards: { asvs: '5.0.0', top10: '2025', llm_top10: '2026', agentic_top10: '2026', aisvs: '1.01' }, scanned_files: 1 },
+    profile: { project: 'p', level: 2, facets: ['ai-agents'], signals: {} },
+  };
+  const fin = finalize(doc, null);
+  assert.ok(sarif(doc, fin).runs[0].tool.driver.rules[0].properties.tags.includes('OWASP-ASI04:2026'));
+  const md = markdown(doc, fin, null, null);
+  assert.ok(md.includes('OWASP Agentic Top 10:2026') && md.includes('ASI04 Agentic Supply Chain Vulnerabilities') && md.includes('v1.01-C10.1.1'));
 });
 
 await test('llmVersionOf: 2026 por defecto, respeta el perfil y rechaza ediciones desconocidas; llmCategories filtra por edición', () => {

@@ -3,8 +3,8 @@ name: owasp-security-verification
 description: >
   Verifica una aplicación o componente recién creado contra los requisitos OWASP que le
   aplican según su stack (Angular, Node/Lambda, Firebase, Supabase, PHP/Moodle, Python,
-  LLM, autenticación propia, Docker, Terraform/Serverless, n8n, GitHub Actions), con
-  evidencia archivo:línea, IDs de ASVS 5.0 y categorías del Top 10:2025 (y, si hay integración con modelos, IDs de AISVS 1.01 y categorías del Top 10 for LLM Applications). Úsala cuando
+  LLM, autenticación propia, Docker, Terraform/Serverless, n8n, GitHub Actions, agentes de IA y MCP), con
+  evidencia archivo:línea, IDs de ASVS 5.0 y categorías del Top 10:2025 (y, si hay integración con modelos, IDs de AISVS 1.01 y categorías del Top 10 for LLM Applications y del Agentic Top 10). Úsala cuando
   pidan "verifica la seguridad", "auditoría OWASP", "¿esto es seguro?", "revisa
   vulnerabilidades", "security check", "OWASP review", "security audit", o al terminar
   un componente antes de abrir el PR. Modos: profile, verify, live, report.
@@ -17,7 +17,7 @@ Verifica lo construido contra los requisitos OWASP que **le aplican**, con halla
 
 **Regla que define la skill:** un chequeo solo se marca `pass` o `fail` con evidencia que exista (archivo y línea, URL del allowlist o llamada de API de solo lectura). Sin evidencia, el estado queda `pendiente` o `no verificado`, que **no** equivale a aprobado. `findings.mjs` rechaza cualquier veredicto que no cumpla esto.
 
-Estándares: **ASVS 5.0.0** (requisito verificable), **Top 10:2025** (riesgo), **OWASP Top 10 for LLM Applications** (ediciones 2026, por defecto, y 2025; riesgo de las integraciones con modelos, faceta `llm-integration`), **AISVS 1.01** (requisito verificable de esos chequeos) y **Cheat Sheet Series** (corrección). Detalle en [`references/sources.md`](references/sources.md).
+Estándares: **ASVS 5.0.0** (requisito verificable), **Top 10:2025** (riesgo), **OWASP Top 10 for LLM Applications** (ediciones 2026, por defecto, y 2025; riesgo de las integraciones con modelos, faceta `llm-integration`), **OWASP Top 10 for Agentic Applications 2026** (faceta `ai-agents`: herramientas, MCP, memoria), **AISVS 1.01** (requisito verificable de esos chequeos) y **Cheat Sheet Series** (corrección). Detalle en [`references/sources.md`](references/sources.md).
 
 Rutas: `$SKILL` es el directorio de esta skill y `<p>` la raíz del proyecto. Todo se escribe en `<p>/.owasp/`; la skill nunca modifica el código auditado.
 

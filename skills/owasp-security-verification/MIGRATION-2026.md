@@ -1,6 +1,6 @@
 # Plan de migración a los estándares OWASP 2026
 
-Estado: **fases 0 a 3 terminadas (2026-12-07).** Sigue la fase 4.
+Estado: **fases 0 a 4 terminadas (2026-12-07).** Sigue la fase 5, el cierre.
 Los cambios que verá cada proyecto están en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Decisiones tomadas
@@ -34,7 +34,7 @@ Hallazgos que cambian el plan original:
   - LLM10 incluye el código inseguro que generan los asistentes.
 - Las páginas de 2026 envían a ASI todo lo agéntico: servidores MCP y registros de herramientas (ASI04), memoria (ASI06) y canales entre agentes (ASI07).
 - AISVS 1.01 trae el capítulo **C10 MCP Security** y el **C9 Orchestration and Agentic Action**, que son la base verificable de la fase 4.
-- **SGCD** (`flujo-n8n`) ya detecta `llm-integration` por sus nodos `n8n-nodes-langchain`: es el segundo proyecto con LLM y el caso de prueba de los nodos agente de n8n en la fase 4.
+- **SGCD** (`flujo-n8n`) ya detecta `llm-integration`, pero por las llamadas HTTP a `generativelanguage.googleapis.com` desde sus flujos y scripts (no tiene nodos LangChain ni nodos agente). Es el segundo proyecto con LLM. *Corrección de la fase 4: antes decía que se detectaba por nodos LangChain.*
 - **La detección tiene un hueco.** Melquíades (Babel) llama a Gemini con `fetch` a `generativelanguage.googleapis.com` desde código TypeScript. `detect-stack` solo busca ese host en archivos `*.json`, así que la faceta `llm-integration` de Babel existe porque se activó a mano.
 
 Correspondencia 2025 → 2026 de los chequeos actuales (confirmada con el prefacio de 2026):
@@ -97,7 +97,7 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 - Verificado el 2026-12-07: la detección sobre Babel y SGCD encuentra `llm-integration` en el código; `verify` + `report` sobre Babel (salida en una carpeta temporal, sin tocar su `.owasp/`) generan el reporte con la tabla LLM Top 10:2026 y AISVS 1.01.
 - **Quedó para la fase 4:** las etiquetas `OWASP-ASI0x:2026` de SARIF y la lectura de los mapeos oficiales ASI↔LLM de `final/mappings/`.
 
-### Fase 4: Agentic Top 10 2026 (faceta `ai-agents`)
+### Fase 4: Agentic Top 10 2026 (faceta `ai-agents`) (hecha)
 
 - Detección: SDK de MCP o `.mcp.json`, LangGraph, CrewAI, AutoGen, OpenAI Agents, Claude Agent SDK, nodos agente de n8n y definiciones de herramientas para *function calling*.
 - Campo `agentic_top10` (`ASI01:2026`…) con exigencia de cobertura completa.
@@ -116,8 +116,10 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 | ASI09 Human-Agent Trust Exploitation | la aprobación muestra la acción real, no la justificación del modelo | review |
 | ASI10 Rogue Agents | registro de auditoría inmutable e interruptor de apagado | review |
 
-- Guía `facets/ai-agents.md` de menos de 40 líneas, fixtures para las reglas automáticas y calibración contra el corpus, incluidos Melquíades (Babel) y los flujos de n8n de SGCD.
+- Guía `facets/ai-agents.md` de menos de 40 líneas, fixtures para las reglas automáticas y calibración contra el corpus, incluido Melquíades (Babel). Los flujos de n8n de SGCD sirven para comprobar que `ai-agents` no se activa sin nodos agente.
 - Hecho cuando: el validador exige cobertura ASI completa, las pruebas pasan y la verificación de Babel genera la cola `AGT-*`.
+- Verificado el 2026-12-07 con `verify` sobre copias de salida temporales: Babel activa `ai-agents` (por *function calling*) y genera `AGT-01` a `AGT-10` (2 automáticos sin hallazgos y 8 pendientes de revisión); SGCD, Ágora, letiende.co, Comandante, ConectaTech y aula-virtual no la activan.
+- Decisiones de la implementación: AGT-04 y AGT-05 son las dos reglas automáticas; los títulos de las categorías siguen las páginas de genai.owasp.org (el repositorio usa `&` en `Tool Misuse & Exploitation`); los mapeos oficiales ASI↔LLM de `final/mappings/` no se incorporaron porque ningún reporte los necesita todavía.
 
 ### Fase 5: cierre
 
