@@ -19,7 +19,7 @@ Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
 | Ágora | `LeTiende/letiende.co/agora` | **sí**, L2 | baseline, angular-spa, node-backend, serverless-aws, firebase, iac, ci-cd |
 | Comandante | `LeTiende/letiende.co/comandante` | no | baseline, angular-spa, node-backend, firebase, ci-cd |
 | ConectaTech | `ConectaTech/conectatech.co` | no | baseline, angular-spa, node-backend, serverless-aws, php-app, iac |
-| SGCD | `LeTiende/letiende.co/flujo-n8n` | no | baseline, node-backend, serverless-aws, supabase, **llm-integration** (detectada por los nodos `n8n-nodes-langchain`), containers, automation-lowcode, ci-cd |
+| SGCD | `LeTiende/letiende.co/flujo-n8n` | no | baseline, node-backend, serverless-aws, supabase, **llm-integration** (detectada por las llamadas HTTP a la API de Gemini desde sus flujos y scripts; no tiene nodos LangChain ni agentes), containers, automation-lowcode, ci-cd |
 
 `aula-virtual` (BASC-Antioquia) también tiene la 1.0.0, aunque no está en la lista de proyectos activos. Si se actualiza, se comporta como Comandante: sin perfil ni faceta LLM.
 
@@ -27,7 +27,7 @@ Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
 
 ## [Sin publicar]: 2.0.0, en curso
 
-Avance: fases 0, 1, 2 y 3 terminadas. Lo de la faceta `ai-agents` (fase 4) sigue siendo un plan.
+Avance: fases 0 a 4 terminadas. Falta el cierre (fase 5): fijar la fecha y publicar la 2.0.0.
 
 ### Cambios que rompen compatibilidad
 
@@ -41,7 +41,11 @@ Avance: fases 0, 1, 2 y 3 terminadas. Lo de la faceta `ai-agents` (fase 4) sigue
 - **LLM Top 10 2026** (publicado el 2026-08-04, `references/llm-top10-2026.json`), además de la edición 2025. El validador exige que las 10 categorías de **cada** edición tengan chequeo.
 - **OWASP AISVS 1.01** (213 requisitos activos) como estándar verificable de los chequeos `LLM-*`: campo `aisvs` (`v1.01-C9.2.1`), índice `references/aisvs-1.01.json` y `scripts/build-aisvs-index.mjs`. El reporte lista los requisitos AISVS de cada falla. ASVS sigue citándose donde aplica (`asvs_gap` se mantiene en LLM-01, 03, 08 y 09, porque ASVS no tiene requisito equivalente).
 - `profile.mjs confirm --llm-top10 2025|2026` para elegir la edición del reporte.
-- **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10): chequeos `AGT-*`, de los cuales 2 son automáticos (herramientas MCP sin versión fijada y shell o `eval` al alcance del agente).
+- **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10), hecha en la fase 4: `references/agentic-top10-2026.json`, campo `agentic_top10` (`ASI04:2026`) y 10 chequeos `AGT-01` a `AGT-10`, cada uno con sus requisitos AISVS (C8, C9, C10 y C12).
+  - **Automáticos (2):** AGT-04 falla con servidores MCP lanzados sin versión fijada (`npx -y paquete`, `@latest`, `uvx paquete`); AGT-05 falla con un nodo `executeCommand` en un flujo con agente y deja para revisión `exec`, `eval` o `subprocess` en archivos que definen herramientas.
+  - **De revisión (8):** objetivo del agente, permisos de cada herramienta, identidad y delegación, memoria, comunicación entre agentes, cuotas y corte de emergencia, aprobación humana con parámetros reales, y auditoría con interruptor.
+  - **Detección:** SDK de MCP o `.mcp.json`, LangGraph, CrewAI, OpenAI Agents, Claude Agent SDK, nodos agente y de herramientas de n8n, y *function calling* (`tool_choice`, `functionDeclarations`). Un chatbot sin herramientas no la activa.
+  - El reporte suma la tabla **OWASP Agentic Top 10:2026**, y el SARIF las etiquetas `OWASP-ASI0x:2026`.
 - `scripts/refresh-cheatsheets.mjs` (hecho, fase 1) y `scripts/asvs-drift.mjs` (hecho, fase 2), para detectar cuándo cambian las fuentes.
 - Índice de cheat sheets con 143 guías (6 nuevas). Los enlaces de corrección cambian en:
   - BASE-15 (CORS): pasa de `HTTP_Headers` a `CORS_Security`.
@@ -59,11 +63,11 @@ Avance: fases 0, 1, 2 y 3 terminadas. Lo de la faceta `ai-agents` (fase 4) sigue
 
 | Proyecto | Qué verá |
 |---|---|
-| **Babel (Melquíades)** | Junto con SGCD, es el que más cambia. Las categorías LLM del reporte se renumeran a 2026 y cada falla LLM lista sus requisitos AISVS. La faceta `llm-integration` se detecta sola (antes había que activarla a mano). LLM-06 se revisa con el alcance ampliado. Con la fase 4, los asistentes con herramientas propias (`herramientas-asistente.ts`) activarán `ai-agents`. Si había code scanning, las etiquetas SARIF cambian. |
-| **Ágora** | Solo cambian los enlaces de corrección (BASE-15) y se agregan los scripts de mantenimiento. Mientras no tenga integración con LLM, no recibe chequeos nuevos. |
+| **Babel (Melquíades)** | Junto con SGCD, es el que más cambia. Las categorías LLM del reporte se renumeran a 2026 y cada falla LLM lista sus requisitos AISVS. La faceta `llm-integration` se detecta sola (antes había que activarla a mano). LLM-06 se revisa con el alcance ampliado. Además activa la faceta `ai-agents` (la detecta por *function calling* en `gemini.ts` y en los scripts de verificación de herramientas) y abre una cola nueva de `AGT-01` a `AGT-10`: dos automáticos que hoy pasan o no aplican (sin MCP ni shell en las herramientas) y ocho de revisión. Si había code scanning, las etiquetas SARIF cambian. |
+| **Ágora** | Sin cambios de chequeos: no tiene LLM ni agentes. Solo cambian los enlaces de corrección (BASE-15) y se agregan los scripts de mantenimiento. Mientras no tenga integración con LLM, no recibe chequeos nuevos. |
 | **letiende.co, Comandante** | Igual que Ágora. Sin perfil previo, el primer uso empieza con `profile`. |
 | **ConectaTech** | Igual que Ágora, más el enlace nuevo de PHP-02 (`Path_Traversal_Prevention`) por la faceta `php-app`. |
-| **SGCD** | Igual que Babel: sus flujos de n8n con nodos LangChain ya activan `llm-integration`, y los nodos agente de n8n activarán `ai-agents`. Las categorías LLM del reporte se renumeran a 2026. Como no tiene perfil, el primer uso empieza con `profile`. |
+| **SGCD** | Sus flujos de n8n llaman a Gemini por HTTP, así que ya activan `llm-integration` (no tienen nodos LangChain). **No activa `ai-agents`**: no hay nodos agente ni *function calling*. Las categorías LLM del reporte se renumeran a 2026. Como no tiene perfil, el primer uso empieza con `profile`. Si algún día incorpora un nodo agente o un servidor MCP, `verify` lo detecta y suma los chequeos `AGT-*`. |
 
 ---
 

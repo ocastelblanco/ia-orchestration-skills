@@ -16,7 +16,7 @@ const SEVERITIES = new Set(['critical', 'high', 'medium', 'low']);
 const SIGNALS = new Set(['pii', 'payments', 'custom_auth']);
 
 export function validateCatalog() {
-  const { checks, asvs, aisvs, top10, llmTop10, cheatsheets, manifest } = catalog();
+  const { checks, asvs, aisvs, agentic, top10, llmTop10, cheatsheets, manifest } = catalog();
   const errors = [];
   const ids = new Set();
   const slugs = new Set(cheatsheets.slugs);
@@ -39,6 +39,14 @@ export function validateCatalog() {
       }
       for (const ver of LLM_VERSIONS) if (!(c.llm_top10 || []).some((k) => k.endsWith(`:${ver}`))) e(`llm_top10 sin categoría de la edición ${ver}`);
     } else if (c.id.startsWith('LLM-')) e('chequeo LLM-* sin llm_top10');
+    if (c.agentic_top10 !== undefined) {
+      if (!Array.isArray(c.agentic_top10) || !c.agentic_top10.length) e('agentic_top10 debe ser una lista no vacía');
+      for (const k of c.agentic_top10 || []) {
+        const m = /^(ASI\d\d):(\d{4})$/.exec(k);
+        if (!m) e(`ID del Agentic Top 10 sin año o mal formado ${k} (usa ASI04:2026)`);
+        else if (m[2] !== agentic.version || !agentic.categories[m[1]]) e(`categoría del Agentic Top 10 inexistente ${k}`);
+      }
+    } else if (c.id.startsWith('AGT-')) e('chequeo AGT-* sin agentic_top10');
     if (c.aisvs !== undefined) {
       const lv = [];
       for (const id of c.aisvs) {
@@ -47,7 +55,7 @@ export function validateCatalog() {
         if (!req) e(`requisito AISVS inexistente ${id}`); else lv.push(req.level);
       }
       if (lv.length && c.level < Math.min(...lv) && !c.always) e(`nivel L${c.level} menor que el de sus requisitos AISVS (L${Math.min(...lv)})`);
-    } else if (c.id.startsWith('LLM-')) e('chequeo LLM-* sin aisvs');
+    } else if (/^(LLM|AGT)-/.test(c.id)) e('chequeo de IA sin aisvs');
     if (!slugs.has(c.cheatsheet)) e(`cheat sheet inexistente ${c.cheatsheet}`);
     if (c.when && !SIGNALS.has(c.when)) e(`señal desconocida ${c.when}`);
     if (!c.facets?.length) e('sin facetas');
@@ -77,6 +85,8 @@ export function validateCatalog() {
   for (const [name, f] of Object.entries(manifest.facets)) {
     for (const s of f.cheatsheets || []) if (!slugs.has(s)) errors.push(`faceta ${name}: cheat sheet inexistente ${s}`);
   }
+  const asi = new Set(checks.flatMap((c) => c.agentic_top10 || []));
+  for (const k of Object.keys(agentic.categories)) if (!asi.has(`${k}:${agentic.version}`)) errors.push(`Agentic Top 10 ${k}:${agentic.version} sin ningún chequeo`);
   // Every OWASP LLM Top 10 category must be covered by at least one check.
   const covered = new Set(checks.flatMap((c) => c.llm_top10 || []));
   for (const [ver, def] of Object.entries(llmTop10)) {

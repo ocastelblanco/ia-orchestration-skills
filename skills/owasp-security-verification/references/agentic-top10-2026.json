@@ -1,0 +1,20 @@
+{
+  "standard": "OWASP Top 10 for Agentic Applications",
+  "version": "2026",
+  "source": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+  "announced": "2025-12-09",
+  "license": "CC BY-SA 4.0",
+  "categories": {
+    "ASI01": "Agent Goal Hijack",
+    "ASI02": "Tool Misuse and Exploitation",
+    "ASI03": "Identity and Privilege Abuse",
+    "ASI04": "Agentic Supply Chain Vulnerabilities",
+    "ASI05": "Unexpected Code Execution (RCE)",
+    "ASI06": "Memory & Context Poisoning",
+    "ASI07": "Insecure Inter-Agent Communication",
+    "ASI08": "Cascading Failures",
+    "ASI09": "Human-Agent Trust Exploitation",
+    "ASI10": "Rogue Agents"
+  },
+  "note": "Los títulos siguen las páginas de genai.owasp.org; el repositorio GenAI-LLM-Top10 (mappings/asi-2026.json) usa 'Tool Misuse & Exploitation' e 'Identity & Privilege Abuse'."
+}

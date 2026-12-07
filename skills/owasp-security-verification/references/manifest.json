@@ -422,6 +422,56 @@
         "GitHub_Actions_Security",
         "Software_Supply_Chain_Security"
       ]
+    },
+    "ai-agents": {
+      "title": "Agentes de IA (herramientas, MCP, orquestación)",
+      "detect": {
+        "files": [
+          ".mcp.json",
+          "mcp.json",
+          ".cursor/mcp.json"
+        ],
+        "npm": [
+          "@modelcontextprotocol/sdk",
+          "@langchain/langgraph",
+          "@openai/agents",
+          "@anthropic-ai/claude-agent-sdk",
+          "@mastra/core"
+        ],
+        "pip": [
+          "mcp",
+          "langgraph",
+          "crewai",
+          "pyautogen",
+          "autogen-agentchat",
+          "openai-agents",
+          "claude-agent-sdk",
+          "smolagents"
+        ],
+        "content": [
+          {
+            "files": [
+              "**/*.json"
+            ],
+            "pattern": "@n8n/n8n-nodes-langchain\\.(agent|mcpClient|mcpTrigger|toolWorkflow|toolCode|toolHttpRequest)\\b"
+          },
+          {
+            "files": [
+              "**/*.ts",
+              "**/*.js",
+              "**/*.mjs",
+              "**/*.py"
+            ],
+            "pattern": "\\btool_choice\\b|\\bfunctionDeclarations\\b|\\bfunction_declarations\\b|\\btool_calls\\b|\\btool_use\\b"
+          }
+        ]
+      },
+      "guide": "facets/ai-agents.md",
+      "cheatsheets": [
+        "AI_Agent_Security",
+        "MCP_Security",
+        "LLM_Prompt_Injection_Prevention"
+      ]
     }
   },
   "level_signals": {

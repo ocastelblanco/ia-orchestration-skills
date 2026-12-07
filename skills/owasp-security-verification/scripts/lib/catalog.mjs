@@ -18,6 +18,7 @@ export function catalog() {
     top10: ref('top10-2025.json'),
     llmTop10: { 2025: ref('llm-top10-2025.json'), 2026: ref('llm-top10-2026.json') },
     aisvs: ref('aisvs-1.01.json'),
+    agentic: ref('agentic-top10-2026.json'),
     cheatsheets: ref('cheatsheets.json'),
   };
   return cache;

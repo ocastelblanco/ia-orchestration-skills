@@ -199,6 +199,34 @@ export const RULES = {
     { re: /['"][\w./-]*[:-]latest['"]/g, confidence: 'low', message: 'Modelo referenciado con el alias móvil «latest»', onlyIf: (f) => /llm|model|ollama|ai/i.test(f) },
   ]),
 
+  // ------------------------------------------------------------------ ai-agents
+
+  'agent-mcp-unpinned': deny({ files: ['**/*.json', '**/*.yml', '**/*.yaml', '**/*.toml'], contains: /mcp/i }, [
+    { re: /"args"\s*:\s*\[\s*"(?:-y|--yes)"\s*,\s*"((?:@[\w.-]+\/)?[\w.-]+)(@latest)?"/g, confidence: 'high', message: 'Servidor MCP lanzado con npx -y sin versión fijada: ejecuta la última publicada' },
+    { re: /\bnpx\s+(?:-y|--yes)\s+((?:@[\w.-]+\/)?[\w.-]+)(@latest)?(?=[\s"',\]]|$)/gm, confidence: 'high', message: 'npx -y sin versión fijada en la configuración de MCP' },
+    { re: /"command"\s*:\s*"uvx"\s*,\s*"args"\s*:\s*\[\s*"([\w.-]+)"/g, confidence: 'medium', message: 'Servidor MCP lanzado con uvx sin versión fijada' },
+    { re: /\buvx\s+(?!-)([\w.-]+)(?=[\s"',\]]|$)/gm, confidence: 'medium', message: 'uvx sin versión fijada (usa paquete==x.y.z) en la configuración de MCP' },
+  ]),
+
+  'agent-code-exec': (ctx) => {
+    const findings = [];
+    const agentFlows = select(ctx, { files: ['**/*.json'], contains: /@n8n\/n8n-nodes-langchain\.(agent|toolWorkflow|toolCode|mcpClient)/ });
+    for (const f of agentFlows) {
+      const text = ctx.read(f) || '';
+      let wf; try { wf = JSON.parse(text); } catch { continue; }
+      for (const n of wf.nodes || []) {
+        const at = () => Math.max(0, text.indexOf(`"name": ${JSON.stringify(n.name)}`));
+        if (/n8n-nodes-base\.executeCommand$/.test(n.type || '')) findings.push(finding(f, text, at(), 'high', `Nodo "${n.name}" ejecuta comandos de shell en un flujo con agente`));
+        else if (/n8n-nodes-langchain\.toolCode$/.test(n.type || '')) findings.push(finding(f, text, at(), 'low', `Nodo "${n.name}": el agente puede ejecutar código; confirma el aislamiento`));
+      }
+    }
+    const toolFiles = select(ctx, { files: CODE, contains: /\btool_choice\b|functionDeclarations|function_declarations|@tool\b|StructuredTool|DynamicTool|\.registerTool\(|server\.tool\(/ });
+    findings.push(...scan(ctx, toolFiles, [
+      { re: /\b(execSync|spawnSync|execFileSync|execFile|spawn)\s*\(|\bchild_process\b|\bos\.system\s*\(|\bsubprocess\.(run|Popen|call|check_output)\b|\beval\s*\(|\bnew Function\s*\(|\bvm\.run\w+\s*\(/g, confidence: 'low', message: 'Ejecución de comandos o de código en un archivo que define herramientas del agente: confirma que los argumentos del modelo no llegan sin validar ni fuera de un sandbox' },
+    ]));
+    return verdict(findings, agentFlows.length + toolFiles.length);
+  },
+
   'xml-external-entities': deny({ files: CODE }, [
     { re: /LIBXML_NOENT|libxml_disable_entity_loader\s*\(\s*false/g, confidence: 'high', message: 'Resolución de entidades XML habilitada' },
     { re: /LIBXML_DTDLOAD/g, confidence: 'medium', message: 'Carga de DTD externos' },
