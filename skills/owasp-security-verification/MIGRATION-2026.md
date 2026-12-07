@@ -1,6 +1,6 @@
 # Plan de migración a los estándares OWASP 2026
 
-Estado: **fases 0 a 4 terminadas (2026-12-07).** Sigue la fase 5, el cierre.
+Estado: **migración terminada: versión 2.0.0 (2026-12-07).** Las fases 0 a 5 están hechas.
 Los cambios que verá cada proyecto están en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Decisiones tomadas
@@ -121,7 +121,7 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 - Verificado el 2026-12-07 con `verify` sobre copias de salida temporales: Babel activa `ai-agents` (por *function calling*) y genera `AGT-01` a `AGT-10` (2 automáticos sin hallazgos y 8 pendientes de revisión); SGCD, Ágora, letiende.co, Comandante, ConectaTech y aula-virtual no la activan.
 - Decisiones de la implementación: AGT-04 y AGT-05 son las dos reglas automáticas; los títulos de las categorías siguen las páginas de genai.owasp.org (el repositorio usa `&` en `Tool Misuse & Exploitation`); los mapeos oficiales ASI↔LLM de `final/mappings/` no se incorporaron porque ningún reporte los necesita todavía.
 
-### Fase 5: cierre
+### Fase 5: cierre (hecha)
 
 - `sources.md`: versión y fecha de verificación de las 6 fuentes.
 - `SKILL.md`: descripción y estándares.
@@ -134,3 +134,10 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 - Una ASVS 5.0.1 o 5.1: la fase 2 avisa.
 - AISVS 1.02: ya se trabaja en `1.02-dev/`.
 - La revisión siguiente del Agentic Top 10.
+
+## Pendientes tras la 2.0.0
+
+- **Mapeos oficiales ASI↔LLM** de `GenAI-LLM-Top10/2026/final/mappings/`: no se incorporaron porque ningún reporte los necesita. Retomar si se quiere mostrar, en una falla agéntica, la categoría LLM relacionada. Los títulos de las categorías ASI siguen las páginas de genai.owasp.org; el repositorio usa `&` en dos (`Tool Misuse & Exploitation`, `Identity & Privilege Abuse`).
+- **LLM-07** (cadena de suministro de modelos) no detecta *slopsquatting* ni artefactos de modelo sin verificar: requiere revisión humana.
+- **Agentic Top 10 2026:** el PDF no se pudo leer como texto; los títulos y el alcance salen de las páginas de cada categoría. Contrastar con el PDF si OWASP publica una fe de erratas.
+- **Revisar con `refresh-cheatsheets.mjs` y `asvs-drift.mjs`** antes de cada versión menor de la skill.
