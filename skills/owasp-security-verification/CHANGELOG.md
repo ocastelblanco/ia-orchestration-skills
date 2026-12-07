@@ -10,7 +10,7 @@ Cada versión explica **qué cambia para los proyectos que tienen la skill insta
 
 ## Proyectos que usan la skill
 
-Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
+Estado al 2026-12-07, **después** de reemplazar la skill por la **2.0.0** en todos los proyectos. Hasta ese día las copias instaladas eran la 1.1.0.
 
 | Proyecto | Ruta local | Perfil `.owasp/` | Facetas (confirmadas o detectadas) |
 |---|---|---|---|
@@ -20,20 +20,19 @@ Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
 | Comandante | `LeTiende/letiende.co/comandante` | no | baseline, angular-spa, node-backend, firebase, ci-cd |
 | ConectaTech | `ConectaTech/conectatech.co` | no | baseline, angular-spa, node-backend, serverless-aws, php-app, iac |
 | SGCD | `LeTiende/letiende.co/flujo-n8n` | no | baseline, node-backend, serverless-aws, supabase, **llm-integration** (detectada por las llamadas HTTP a la API de Gemini desde sus flujos y scripts; no tiene nodos LangChain ni agentes), containers, automation-lowcode, ci-cd |
-
-`aula-virtual` (BASC-Antioquia) también tiene la 1.0.0, aunque no está en la lista de proyectos activos. Si se actualiza, se comporta como Comandante: sin perfil ni faceta LLM.
+| aula-virtual (BASC-Antioquia) | `BASC-Antioquia/aula-virtual` | no | proyecto futuro, aún sin código: no hay facetas que detectar. El primer `profile` las propondrá cuando exista el stack |
 
 ---
 
-## [Sin publicar]: 2.0.0, en curso
+## [2.0.0]: 2026-12-07
 
-Avance: fases 0 a 4 terminadas. Falta el cierre (fase 5): fijar la fecha y publicar la 2.0.0.
+Migración a los estándares OWASP 2026 (plan y decisiones en [`MIGRATION-2026.md`](MIGRATION-2026.md)). Cambia el esquema, por eso es una versión mayor.
 
 ### Cambios que rompen compatibilidad
 
-- **IDs del LLM Top 10 con año** (hecho, fase 3). `llm_top10` pasa de `["LLM08"]` a `["LLM08:2025", "LLM09:2026"]`. En 2026 se renumeró la lista; por ejemplo, `LLM03` dejó de ser Supply Chain y ahora es Excessive Agency.
-- **La edición por defecto es el LLM Top 10 2026.** Los perfiles anteriores se siguen leyendo sin cambios y pasan a reportar 2026. Para conservar la numeración de 2025: `node scripts/profile.mjs confirm --root <p> --llm-top10 2025` (guarda `"standards": { "llm_top10": "2025" }` en `profile.json`).
-- **Etiquetas SARIF:** `OWASP-LLM-LLM08:2025` pasa a `OWASP-LLM08:2026` (o `:2025` si el perfil lo fija), y se agregan las etiquetas `v1.01-Cx.y.z` de AISVS. Las etiquetas `OWASP-ASI0x:2026` llegan con la fase 4.
+- **IDs del LLM Top 10 con año**. `llm_top10` pasa de `["LLM08"]` a `["LLM08:2025", "LLM09:2026"]`. En 2026 se renumeró la lista; por ejemplo, `LLM03` dejó de ser Supply Chain y ahora es Excessive Agency.
+- **La edición por defecto es el LLM Top 10 2026.** Los perfiles anteriores se siguen leyendo sin cambios y pasan a reportar 2026. Para conservar la numeración de 2025 en el reporte: `node scripts/profile.mjs confirm --root <p> --llm-top10 2025` (guarda `"standards": { "llm_top10": "2025" }` en `profile.json`).
+- **Etiquetas SARIF:** `OWASP-LLM-LLM08:2025` pasa a `OWASP-LLM08:2026` (o `:2025` si el perfil lo fija), y se agregan las etiquetas `v1.01-Cx.y.z` de AISVS. Los chequeos `AGT-*` llevan además `OWASP-ASI0x:2026`.
 - **`results.json`:** `meta.standards` suma `llm_top10` y `aisvs`. Los `results.json` e historiales anteriores se conservan y siguen siendo legibles.
 
 ### Agregado
@@ -41,12 +40,12 @@ Avance: fases 0 a 4 terminadas. Falta el cierre (fase 5): fijar la fecha y publi
 - **LLM Top 10 2026** (publicado el 2026-08-04, `references/llm-top10-2026.json`), además de la edición 2025. El validador exige que las 10 categorías de **cada** edición tengan chequeo.
 - **OWASP AISVS 1.01** (213 requisitos activos) como estándar verificable de los chequeos `LLM-*`: campo `aisvs` (`v1.01-C9.2.1`), índice `references/aisvs-1.01.json` y `scripts/build-aisvs-index.mjs`. El reporte lista los requisitos AISVS de cada falla. ASVS sigue citándose donde aplica (`asvs_gap` se mantiene en LLM-01, 03, 08 y 09, porque ASVS no tiene requisito equivalente).
 - `profile.mjs confirm --llm-top10 2025|2026` para elegir la edición del reporte.
-- **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10), hecha en la fase 4: `references/agentic-top10-2026.json`, campo `agentic_top10` (`ASI04:2026`) y 10 chequeos `AGT-01` a `AGT-10`, cada uno con sus requisitos AISVS (C8, C9, C10 y C12).
+- **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10): `references/agentic-top10-2026.json`, campo `agentic_top10` (`ASI04:2026`) y 10 chequeos `AGT-01` a `AGT-10`, cada uno con sus requisitos AISVS (C8, C9, C10 y C12).
   - **Automáticos (2):** AGT-04 falla con servidores MCP lanzados sin versión fijada (`npx -y paquete`, `@latest`, `uvx paquete`); AGT-05 falla con un nodo `executeCommand` en un flujo con agente y deja para revisión `exec`, `eval` o `subprocess` en archivos que definen herramientas.
   - **De revisión (8):** objetivo del agente, permisos de cada herramienta, identidad y delegación, memoria, comunicación entre agentes, cuotas y corte de emergencia, aprobación humana con parámetros reales, y auditoría con interruptor.
   - **Detección:** SDK de MCP o `.mcp.json`, LangGraph, CrewAI, OpenAI Agents, Claude Agent SDK, nodos agente y de herramientas de n8n, y *function calling* (`tool_choice`, `functionDeclarations`). Un chatbot sin herramientas no la activa.
   - El reporte suma la tabla **OWASP Agentic Top 10:2026**, y el SARIF las etiquetas `OWASP-ASI0x:2026`.
-- `scripts/refresh-cheatsheets.mjs` (hecho, fase 1) y `scripts/asvs-drift.mjs` (hecho, fase 2), para detectar cuándo cambian las fuentes.
+- `scripts/refresh-cheatsheets.mjs` y `scripts/asvs-drift.mjs`, para detectar cuándo cambian las fuentes.
 - Índice de cheat sheets con 143 guías (6 nuevas). Los enlaces de corrección cambian en:
   - BASE-15 (CORS): pasa de `HTTP_Headers` a `CORS_Security`.
   - PHP-02 (`include` dinámico): pasa de `File_Upload` a `Path_Traversal_Prevention`.
@@ -102,7 +101,7 @@ PR #6. Instalada en los proyectos al 2026-12-07.
 | **SGCD** | También recibe los 5 chequeos nuevos, porque ya tiene la faceta `llm-integration`. LLM-03 (acciones) y LLM-04 (datos personales a APIs externas) son los más relevantes para sus flujos de n8n. Sin perfil previo, empieza con `profile`. |
 | **Ágora, letiende.co, Comandante, ConectaTech** | Sin cambios visibles porque no tienen la faceta `llm-integration`. Se puede actualizar ahora o esperar a la 2.0.0. |
 
-**Recomendación:** en Babel y SGCD, actualizar ya a la 1.1.0 y dejar la cola LLM resuelta antes de la 2.0.0. Así el cambio de numeración a 2026 se aplica sobre veredictos que ya existen.
+**Recomendación (ya aplicada):** actualizar Babel y SGCD a la 1.1.0 antes de la 2.0.0 permitió resolver la cola LLM con la numeración de 2025.
 
 ---
 
@@ -119,11 +118,15 @@ La skill no guarda datos del proyecto en su propio directorio: todo va a `<proye
 ```bash
 SKILL_SRC=~/Documents/AgentesIA/ia-orchestration-skills/skills/owasp-security-verification
 P=<ruta-del-proyecto>
-git -C "$P" checkout -b chore/actualiza-owasp-skill
-rsync -a --delete --exclude .omc --exclude .DS_Store "$SKILL_SRC/" "$P/.claude/skills/owasp-security-verification/"
+git -C "$P" checkout -b chore/actualiza-owasp-skill   # omite este paso si el proyecto no usa git
+rsync -a --delete --exclude='.*' "$SKILL_SRC/" "$P/.claude/skills/owasp-security-verification/"
 node "$P/.claude/skills/owasp-security-verification/scripts/validate-catalog.mjs"
 node "$P/.claude/skills/owasp-security-verification/scripts/test.mjs"
+cat "$P/.claude/skills/owasp-security-verification/VERSION"   # 2.0.0
+find "$P/.claude/skills/owasp-security-verification" -name '.*' -not -name . | head   # debe salir vacío
 ```
+
+`--exclude='.*'` deja fuera `.DS_Store`, `.omc/` y cualquier otro archivo o carpeta oculta: la skill no necesita ninguno. Si ya había copias con esos restos, `--delete` los elimina.
 
 Después:
 

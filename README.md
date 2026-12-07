@@ -40,7 +40,7 @@ This repository is the public shelf of my practice as an **AI Orchestrator**. On
 |---|---|
 | **[`project-docs-bootstrap`](skills/project-docs-bootstrap/)** | Builds a project's documentation system (`CLAUDE.md` → `PRD.md` → `tech-specs.md` → OWASP + git flow → `MEMORY.md` → `TODO.md`) with a **JIT engine** that keeps exactly 2 atomic tasks in the backlog at all times, derived by comparing the product goal against actual state. |
 | **[`ai-effort-tracking`](skills/ai-effort-tracking/)** | Measures effort and **real cost** of assisted development: human time versus agent time, **verification tax**, tokens and USD per task. Works across CLI, web, desktop, mobile and API, with Anthropic, OpenAI, Google, DeepSeek, Qwen and Kimi. |
-| **[`owasp-security-verification`](skills/owasp-security-verification/)** | Verifies what the agent just built against the OWASP requirements that **apply to its stack**. Every finding carries `file:line` evidence, an **ASVS 5.0** ID, a **Top 10:2025** category and the cheat sheet that fixes it. Markdown and SARIF report. |
+| **[`owasp-security-verification`](skills/owasp-security-verification/)** | Verifies what the agent just built against the OWASP requirements that **apply to its stack**. Every finding carries `file:line` evidence, an **ASVS 5.0** ID, a **Top 10:2025** category and the cheat sheet that fixes it. For LLM and agent integrations it also maps to the **OWASP LLM Top 10** (2026 or 2025), the **Agentic Top 10 2026** and **AISVS 1.01**. Markdown and SARIF report. |
 
 The three interlock. `project-docs-bootstrap` emits stable identifiers (`OBJ-3`, `T-0042`) and `ai-effort-tracking` uses them as its join key. Together they answer something no generic LLM observability tool can: **what each product goal cost, in money and in human hours.** `owasp-security-verification` closes the loop: the security rules `project-docs-bootstrap` writes into `CLAUDE.md` get checked against the code, and the most severe failures feed the JIT engine as tasks.
 
@@ -210,7 +210,7 @@ Run `node skills/ai-effort-tracking/scripts/test.mjs` and `node skills/owasp-sec
 
 [Apache 2.0](LICENSE). Use, modify and redistribute freely, including commercially. If you redistribute, keep the license and the [NOTICE](NOTICE) file, and state which files you changed. The license also grants you a patent license from contributors.
 
-Exception: [`skills/owasp-security-verification/references/`](skills/owasp-security-verification/references/) adapts OWASP material (ASVS, Top 10 and the Cheat Sheet Series) and is therefore distributed under **CC BY-SA 4.0**, the same license as its sources. That skill's code remains Apache 2.0.
+Exception: [`skills/owasp-security-verification/references/`](skills/owasp-security-verification/references/) adapts OWASP material (ASVS, Top 10, Top 10 for LLM Applications, Top 10 for Agentic Applications, AISVS and the Cheat Sheet Series) and is therefore distributed under **CC BY-SA 4.0**, the same license as its sources. That skill's code remains Apache 2.0.
 
 ---
 

@@ -40,7 +40,7 @@ Este repositorio es la vitrina pública de mi práctica como **AI Orchestrator**
 |---|---|
 | **[`project-docs-bootstrap`](skills/project-docs-bootstrap/)** | Crea el sistema de documentación de un proyecto (`CLAUDE.md` → `PRD.md` → `tech-specs.md` → OWASP + git flow → `MEMORY.md` → `TODO.md`) con un **motor JIT** que mantiene siempre exactamente 2 tareas atómicas en el backlog, calculadas comparando el objetivo del producto contra el estado real. |
 | **[`ai-effort-tracking`](skills/ai-effort-tracking/)** | Mide el esfuerzo y el **costo real** del desarrollo asistido: tiempo humano frente a tiempo de agente, **peaje de revisión**, tokens y USD por tarea. Funciona en CLI, web, escritorio, móvil y API, con Anthropic, OpenAI, Google, DeepSeek, Qwen y Kimi. |
-| **[`owasp-security-verification`](skills/owasp-security-verification/)** | Verifica lo que el agente acaba de construir contra los requisitos OWASP que **le aplican** según su stack. Cada hallazgo trae evidencia `archivo:línea`, ID de **ASVS 5.0**, categoría del **Top 10:2025** y la cheat sheet de corrección. Reporte en Markdown y SARIF. |
+| **[`owasp-security-verification`](skills/owasp-security-verification/)** | Verifica lo que el agente acaba de construir contra los requisitos OWASP que **le aplican** según su stack. Cada hallazgo trae evidencia `archivo:línea`, ID de **ASVS 5.0**, categoría del **Top 10:2025** y la cheat sheet de corrección. En integraciones con LLM y agentes también lo mapea al **OWASP LLM Top 10** (2026 o 2025), al **Agentic Top 10 2026** y a **AISVS 1.01**. Reporte en Markdown y SARIF. |
 
 Las tres se articulan entre sí. `project-docs-bootstrap` produce identificadores estables (`OBJ-3`, `T-0042`) y `ai-effort-tracking` los usa como clave de unión. Juntas responden algo que ninguna herramienta genérica de observabilidad LLM puede responder: **cuánto costó cada objetivo de producto, en dinero y en horas humanas.** `owasp-security-verification` cierra el ciclo: las reglas de seguridad que `project-docs-bootstrap` escribe en `CLAUDE.md` se verifican contra el código, y las fallas de mayor severidad entran al motor JIT como tareas.
 
@@ -210,7 +210,7 @@ Ejecuta `node skills/ai-effort-tracking/scripts/test.mjs` y `node skills/owasp-s
 
 [Apache 2.0](LICENSE). Usa, modifica y redistribuye libremente, también con fines comerciales. Si lo redistribuyes, conserva la licencia y el archivo [NOTICE](NOTICE), e indica qué archivos modificaste. La licencia también te otorga una licencia de patentes de los contribuidores.
 
-Excepción: [`skills/owasp-security-verification/references/`](skills/owasp-security-verification/references/) adapta material de OWASP (ASVS, Top 10 y Cheat Sheet Series) y por eso se distribuye bajo **CC BY-SA 4.0**, la misma licencia de las fuentes. El código de esa skill sigue en Apache 2.0.
+Excepción: [`skills/owasp-security-verification/references/`](skills/owasp-security-verification/references/) adapta material de OWASP (ASVS, Top 10, Top 10 for LLM Applications, Top 10 for Agentic Applications, AISVS y Cheat Sheet Series) y por eso se distribuye bajo **CC BY-SA 4.0**, la misma licencia de las fuentes. El código de esa skill sigue en Apache 2.0.
 
 ---
 
