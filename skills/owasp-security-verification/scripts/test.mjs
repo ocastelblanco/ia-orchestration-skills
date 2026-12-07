@@ -22,6 +22,8 @@ import { selectChecks } from './select-checks.mjs';
 import { detect } from './detect-stack.mjs';
 import { catalog, parseArgs } from './lib/catalog.mjs';
 import { diffSlugs, citedSlugs } from './refresh-cheatsheets.mjs';
+import { driftReport } from './asvs-drift.mjs';
+import { indexFromCsv } from './build-asvs-index.mjs';
 import { globToRegExp } from './lib/files.mjs';
 import { finalize, sarif } from './report.mjs';
 import { PROBES, makeClient, runLive } from './live.mjs';
@@ -315,6 +317,27 @@ await test('refresh-cheatsheets: detecta nuevas, eliminadas y citas rotas; el í
   const cat = catalog();
   const idx = new Set(cat.cheatsheets.slugs);
   assert.deepEqual(citedSlugs(cat).filter((s) => !idx.has(s)), []);
+});
+
+await test('asvs-drift: separa cambios reales (texto, nivel, ID) de los editoriales y solo mira lo citado', () => {
+  const pinned = {
+    '1.1.1': { level: 1, text: 'input is validated' }, '1.1.2': { level: 2, text: 'uses re-authentication' },
+    '1.1.3': { level: 1, text: 'tokens expire' }, '1.1.4': { level: 1, text: 'never cited' }, '1.1.5': { level: 3, text: 'gone' },
+  };
+  const next = {
+    '1.1.1': { level: 2, text: 'input is validated' }, '1.1.2': { level: 2, text: 'uses reauthentication' },
+    '1.1.3': { level: 1, text: 'tokens expire after one hour' }, '1.1.4': { level: 1, text: 'changed but not cited' }, '1.2.1': { level: 1, text: 'new' },
+  };
+  const checks = [{ id: 'X-01', asvs: ['v5.0.0-1.1.1', 'v5.0.0-1.1.2'] }, { id: 'X-02', asvs: ['v5.0.0-1.1.3', 'v5.0.0-1.1.5'] }];
+  const r = driftReport(pinned, next, checks);
+  assert.deepEqual(r.changes.map((c) => `${c.id}:${c.kind}`).sort(), ['1.1.1:level', '1.1.3:text', '1.1.5:removed']);
+  assert.deepEqual(r.cosmetic.map((c) => c.id), ['1.1.2']);
+  assert.deepEqual(r.added, ['1.2.1']);
+});
+
+await test('indexFromCsv quita el prefijo "Verify that" y los marcadores editoriales [P:...]', () => {
+  const csv = 'chapter_id,chapter_name,section_id,section_name,req_id,req_description,L\nV1,Enc,V1.1,Arch,V1.1.1,"[P:GRAMMAR] Verify that x is y.",2\n';
+  assert.equal(indexFromCsv(csv).requirements['1.1.1'].text, 'x is y.');
 });
 
 await test('toda regla del catálogo tiene fixture vulnerable y seguro', () => {

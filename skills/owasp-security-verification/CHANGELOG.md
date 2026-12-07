@@ -27,7 +27,7 @@ Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
 
 ## [Sin publicar]: 2.0.0, en curso
 
-Avance: fases 0 y 1 terminadas. Lo que sigue describe lo planeado y se confirmará en cada fase.
+Avance: fases 0, 1 y 2 terminadas. Lo que sigue describe lo planeado y se confirmará en cada fase.
 
 ### Cambios que rompen compatibilidad
 
@@ -40,7 +40,7 @@ Avance: fases 0 y 1 terminadas. Lo que sigue describe lo planeado y se confirmar
 - **LLM Top 10 2026** (publicado el 2026-08-04), además de la versión 2025.
 - **OWASP AISVS 1.01** como estándar verificable de los chequeos de IA. Reemplaza la mayoría de los `asvs_gap`.
 - **Faceta `ai-agents`** con el **Agentic Top 10 2026** (ASI01–ASI10): chequeos `AGT-*`, de los cuales 2 son automáticos (herramientas MCP sin versión fijada y shell o `eval` al alcance del agente).
-- `scripts/refresh-cheatsheets.mjs` (hecho, fase 1) y `scripts/asvs-drift.mjs` (fase 2), para detectar cuándo cambian las fuentes.
+- `scripts/refresh-cheatsheets.mjs` (hecho, fase 1) y `scripts/asvs-drift.mjs` (hecho, fase 2), para detectar cuándo cambian las fuentes.
 - Índice de cheat sheets con 143 guías (6 nuevas). Los enlaces de corrección cambian en:
   - BASE-15 (CORS): pasa de `HTTP_Headers` a `CORS_Security`.
   - PHP-02 (`include` dinámico): pasa de `File_Upload` a `Path_Traversal_Prevention`.
