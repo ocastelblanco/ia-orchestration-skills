@@ -119,14 +119,14 @@ La skill no guarda datos del proyecto en su propio directorio: todo va a `<proye
 SKILL_SRC=~/Documents/AgentesIA/ia-orchestration-skills/skills/owasp-security-verification
 P=<ruta-del-proyecto>
 git -C "$P" checkout -b chore/actualiza-owasp-skill   # omite este paso si el proyecto no usa git
-rsync -a --delete --exclude='.*' "$SKILL_SRC/" "$P/.claude/skills/owasp-security-verification/"
+rsync -a --delete --delete-excluded --exclude='.*' "$SKILL_SRC/" "$P/.claude/skills/owasp-security-verification/"
 node "$P/.claude/skills/owasp-security-verification/scripts/validate-catalog.mjs"
 node "$P/.claude/skills/owasp-security-verification/scripts/test.mjs"
 cat "$P/.claude/skills/owasp-security-verification/VERSION"   # 2.0.0
 find "$P/.claude/skills/owasp-security-verification" -name '.*' -not -name . | head   # debe salir vacío
 ```
 
-`--exclude='.*'` deja fuera `.DS_Store`, `.omc/` y cualquier otro archivo o carpeta oculta: la skill no necesita ninguno. Si ya había copias con esos restos, `--delete` los elimina.
+`--exclude='.*'` deja fuera `.DS_Store`, `.omc/` y cualquier otro archivo o carpeta oculta: la skill no necesita ninguno. Si la copia anterior traía esos restos, `--delete-excluded` los elimina (sin esa opción, `--delete` no toca lo excluido).
 
 Después:
 
