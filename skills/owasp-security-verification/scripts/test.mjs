@@ -105,6 +105,10 @@ const FIXTURES = {
     bad: { 'a.py': 'data = pickle.loads(request.data)\ncfg = yaml.load(f)\n' },
     good: { 'a.py': 'cfg = yaml.safe_load(f)\ncfg2 = yaml.load(f, Loader=yaml.SafeLoader)\n' },
   },
+  'llm-model-supply-chain': {
+    bad: { 'a.py': 'm = AutoModel.from_pretrained("org/m", trust_remote_code=True)\nw = torch.load("w.bin")\n' },
+    good: { 'a.py': 'm = AutoModel.from_pretrained("org/m", revision="3f2a9c1")\nw = torch.load("w.bin", weights_only=True)\n' },
+  },
   'xml-external-entities': {
     bad: { 'a.php': '<?php $d->loadXML($x, LIBXML_NOENT);\n' },
     good: { 'a.php': '<?php $d->loadXML($x);\n' },
@@ -294,6 +298,14 @@ group('Catálogo contra los estándares fijados');
 await test('checks.json es válido contra ASVS 5.0.0, Top 10:2025 y cheat sheets', () => {
   const { errors } = validateCatalog();
   assert.deepEqual(errors, []);
+});
+
+await test('LLM Top 10 2025: las 10 categorías están definidas y cubiertas, y cada chequeo LLM-* se mapea', () => {
+  const { llmTop10, checks } = catalog();
+  assert.equal(Object.keys(llmTop10.categories).length, 10);
+  const covered = new Set(checks.flatMap((c) => c.llm_top10 || []));
+  assert.deepEqual(Object.keys(llmTop10.categories).filter((k) => !covered.has(k)), []);
+  for (const c of checks.filter((x) => x.id.startsWith('LLM-'))) assert.ok(c.llm_top10?.length, `${c.id} sin llm_top10`);
 });
 
 await test('toda regla del catálogo tiene fixture vulnerable y seguro', () => {

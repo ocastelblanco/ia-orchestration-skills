@@ -191,6 +191,14 @@ export const RULES = {
     { re: /require\(\s*['"]node-serialize['"]\)/g, confidence: 'high', message: 'node-serialize (RCE conocido)' },
   ]),
 
+  'llm-model-supply-chain': deny({ files: CODE }, [
+    { re: /trust_remote_code\s*=\s*True/g, confidence: 'high', message: 'Carga de modelo con trust_remote_code=True (ejecuta código del repositorio del modelo)' },
+    { re: /\btorch\.load\s*\((?![^)]*weights_only\s*=\s*True)/g, confidence: 'medium', message: 'torch.load sin weights_only=True (deserializa pickle)' },
+    { re: /\bjoblib\.load\s*\(|\bpickle\.load\s*\([^)]*(model|weights|\.pkl|\.bin)/g, confidence: 'low', message: 'Modelo deserializado con pickle/joblib: confirma que el origen es propio' },
+    { re: /from_pretrained\s*\((?![^)]*revision\s*=)[^)]*\)/g, confidence: 'low', message: 'from_pretrained sin revision fijada (el modelo puede cambiar bajo el mismo nombre)' },
+    { re: /['"][\w./-]*[:-]latest['"]/g, confidence: 'low', message: 'Modelo referenciado con el alias móvil «latest»', onlyIf: (f) => /llm|model|ollama|ai/i.test(f) },
+  ]),
+
   'xml-external-entities': deny({ files: CODE }, [
     { re: /LIBXML_NOENT|libxml_disable_entity_loader\s*\(\s*false/g, confidence: 'high', message: 'Resolución de entidades XML habilitada' },
     { re: /LIBXML_DTDLOAD/g, confidence: 'medium', message: 'Carga de DTD externos' },

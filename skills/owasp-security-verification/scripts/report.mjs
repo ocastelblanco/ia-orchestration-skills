@@ -60,7 +60,7 @@ const asvsLine = (ids) => ids.map((id) => {
 }).join(', ');
 
 export function markdown(doc, fin, d, live) {
-  const { top10 } = catalog();
+  const { top10, llmTop10 } = catalog();
   const rows = Object.values(fin);
   const n = (s) => rows.filter((x) => x.status === s).length;
   const verified = n('pass') + n('fail') + n('not-applicable');
@@ -87,6 +87,17 @@ export function markdown(doc, fin, d, live) {
     L.push(`| ${k} ${name} | ${c(['fail']) || ''} | ${c(['pass']) || ''} | ${c(['pending', 'not-verified']) || ''} |`);
   }
   L.push('');
+  const llmRows = rows.filter((x) => x.check.llm_top10?.length);
+  if (llmRows.length) {
+    L.push('| OWASP LLM Top 10:2025 | Falla | Cumple | Pendiente / no verificado |', '|---|---:|---:|---:|');
+    for (const [k, name] of Object.entries(llmTop10.categories)) {
+      const r = llmRows.filter((x) => x.check.llm_top10.includes(k));
+      if (!r.length) continue;
+      const c = (s) => r.filter((x) => s.includes(x.status)).length;
+      L.push(`| ${k} ${name} | ${c(['fail']) || ''} | ${c(['pass']) || ''} | ${c(['pending', 'not-verified']) || ''} |`);
+    }
+    L.push('');
+  }
 
   const fails = rows.filter((x) => x.status === 'fail').sort((a, b) => SEV[b.check.severity] - SEV[a.check.severity] || a.check.id.localeCompare(b.check.id));
   L.push('## Fallas', '');
@@ -94,7 +105,7 @@ export function markdown(doc, fin, d, live) {
   for (const x of fails) {
     const c = x.check;
     L.push(`### ${c.severity.toUpperCase()} · ${c.id} — ${c.title}`, '');
-    L.push(`- **Riesgo:** ${c.top10}:2025 ${top10.categories[c.top10]} · **Fuente:** ${SOURCE[x.source] || x.source}`);
+    L.push(`- **Riesgo:** ${c.top10}:2025 ${top10.categories[c.top10]}${c.llm_top10?.length ? ` · ${c.llm_top10.map((k) => `LLM Top 10 ${k}:2025 ${llmTop10.categories[k]}`).join(', ')}` : ''} · **Fuente:** ${SOURCE[x.source] || x.source}`);
     L.push(`- **ASVS:** ${c.asvs.length ? asvsLine(c.asvs) : '_sin requisito ASVS directo; criterio de la cheat sheet_'}${c.always ? ' · aplicado en todo nivel' : ''}`);
     L.push(`- **Corrección:** [${c.cheatsheet.replace(/_/g, ' ')} Cheat Sheet](${cheatsheetUrl(c.cheatsheet)})`);
     L.push('- **Evidencia:**');
@@ -149,7 +160,7 @@ export function sarif(doc, fin) {
           id: c.id, name: c.id.replace(/-/g, ''),
           shortDescription: { text: c.title },
           helpUri: cheatsheetUrl(c.cheatsheet),
-          properties: { tags: ['security', `OWASP-${c.top10}:2025`, ...c.asvs], 'security-severity': score[c.severity] },
+          properties: { tags: ['security', `OWASP-${c.top10}:2025`, ...(c.llm_top10 || []).map((k) => `OWASP-LLM-${k}:2025`), ...c.asvs], 'security-severity': score[c.severity] },
         })),
       } },
       results: fails.flatMap(({ check: c, findings }) => findings.map((f) => ({

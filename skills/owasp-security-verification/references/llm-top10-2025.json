@@ -1,0 +1,18 @@
+{
+  "standard": "OWASP Top 10 for LLM Applications",
+  "version": "2025",
+  "source": "https://genai.owasp.org/llm-top-10/",
+  "license": "CC BY-SA 4.0",
+  "categories": {
+    "LLM01": "Prompt Injection",
+    "LLM02": "Sensitive Information Disclosure",
+    "LLM03": "Supply Chain",
+    "LLM04": "Data and Model Poisoning",
+    "LLM05": "Improper Output Handling",
+    "LLM06": "Excessive Agency",
+    "LLM07": "System Prompt Leakage",
+    "LLM08": "Vector and Embedding Weaknesses",
+    "LLM09": "Misinformation",
+    "LLM10": "Unbounded Consumption"
+  }
+}

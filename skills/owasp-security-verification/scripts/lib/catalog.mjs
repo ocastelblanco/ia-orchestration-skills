@@ -16,6 +16,7 @@ export function catalog() {
     checks: ref('checks.json').checks,
     asvs,
     top10: ref('top10-2025.json'),
+    llmTop10: ref('llm-top10-2025.json'),
     cheatsheets: ref('cheatsheets.json'),
   };
   return cache;
