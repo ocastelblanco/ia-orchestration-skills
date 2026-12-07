@@ -34,6 +34,7 @@ Hallazgos que cambian el plan original:
   - LLM10 incluye el código inseguro que generan los asistentes.
 - Las páginas de 2026 envían a ASI todo lo agéntico: servidores MCP y registros de herramientas (ASI04), memoria (ASI06) y canales entre agentes (ASI07).
 - AISVS 1.01 trae el capítulo **C10 MCP Security** y el **C9 Orchestration and Agentic Action**, que son la base verificable de la fase 4.
+- **SGCD** (`flujo-n8n`) ya detecta `llm-integration` por sus nodos `n8n-nodes-langchain`: es el segundo proyecto con LLM y el caso de prueba de los nodos agente de n8n en la fase 4.
 - **La detección tiene un hueco.** Melquíades (Babel) llama a Gemini con `fetch` a `generativelanguage.googleapis.com` desde código TypeScript. `detect-stack` solo busca ese host en archivos `*.json`, así que la faceta `llm-integration` de Babel existe porque se activó a mano.
 
 Correspondencia 2025 → 2026 de los chequeos actuales (confirmada con el prefacio de 2026):
@@ -112,7 +113,7 @@ Cada fase es un PR. Con el motor JIT nunca hay más de 2 fases activas.
 | ASI09 Human-Agent Trust Exploitation | la aprobación muestra la acción real, no la justificación del modelo | review |
 | ASI10 Rogue Agents | registro de auditoría inmutable e interruptor de apagado | review |
 
-- Guía `facets/ai-agents.md` de menos de 40 líneas, fixtures para las reglas automáticas y calibración contra el corpus, incluido Melquíades.
+- Guía `facets/ai-agents.md` de menos de 40 líneas, fixtures para las reglas automáticas y calibración contra el corpus, incluidos Melquíades (Babel) y los flujos de n8n de SGCD.
 - Hecho cuando: el validador exige cobertura ASI completa, las pruebas pasan y la verificación de Babel genera la cola `AGT-*`.
 
 ### Fase 5: cierre

@@ -19,9 +19,9 @@ Estado al 2026-12-07. Todas las copias instaladas son la **1.0.0**.
 | Ágora | `LeTiende/letiende.co/agora` | **sí**, L2 | baseline, angular-spa, node-backend, serverless-aws, firebase, iac, ci-cd |
 | Comandante | `LeTiende/letiende.co/comandante` | no | baseline, angular-spa, node-backend, firebase, ci-cd |
 | ConectaTech | `ConectaTech/conectatech.co` | no | baseline, angular-spa, node-backend, serverless-aws, php-app, iac |
-| SGCD | no se encontró en este equipo | — | por confirmar |
+| SGCD | `LeTiende/letiende.co/flujo-n8n` | no | baseline, node-backend, serverless-aws, supabase, **llm-integration** (detectada por los nodos `n8n-nodes-langchain`), containers, automation-lowcode, ci-cd |
 
-`flujo-n8n` (LeTiende) y `aula-virtual` (BASC-Antioquia) también tienen la 1.0.0, aunque no están en la lista de proyectos activos. Si se actualizan, se comportan como Comandante: no tienen perfil ni faceta LLM.
+`aula-virtual` (BASC-Antioquia) también tiene la 1.0.0, aunque no está en la lista de proyectos activos. Si se actualiza, se comporta como Comandante: sin perfil ni faceta LLM.
 
 ---
 
@@ -56,11 +56,11 @@ Avance: fase 0 terminada. Lo que sigue describe lo planeado y se confirmará en 
 
 | Proyecto | Qué verá |
 |---|---|
-| **Babel (Melquíades)** | Es el que más cambia. Las categorías LLM del reporte se renumeran a 2026. Los asistentes con herramientas propias (`herramientas-asistente.ts`) y un índice vectorial deberían activar `ai-agents` y abrir una cola `AGT-*` nueva. LLM-06 se revisa con el alcance ampliado. Si había code scanning, las etiquetas SARIF cambian. |
+| **Babel (Melquíades)** | Junto con SGCD, es el que más cambia. Las categorías LLM del reporte se renumeran a 2026. Los asistentes con herramientas propias (`herramientas-asistente.ts`) y un índice vectorial deberían activar `ai-agents` y abrir una cola `AGT-*` nueva. LLM-06 se revisa con el alcance ampliado. Si había code scanning, las etiquetas SARIF cambian. |
 | **Ágora** | Solo cambian los enlaces de corrección (BASE-15) y se agregan los scripts de mantenimiento. Mientras no tenga integración con LLM, no recibe chequeos nuevos. |
 | **letiende.co, Comandante** | Igual que Ágora. Sin perfil previo, el primer uso empieza con `profile`. |
 | **ConectaTech** | Igual que Ágora, más el enlace nuevo de PHP-02 (`Path_Traversal_Prevention`) por la faceta `php-app`. |
-| **SGCD** | Depende de sus facetas. Si usa un LLM o agentes, sigue la fila de Babel. |
+| **SGCD** | Igual que Babel: sus flujos de n8n con nodos LangChain ya activan `llm-integration`, y los nodos agente de n8n activarán `ai-agents`. Las categorías LLM del reporte se renumeran a 2026. Como no tiene perfil, el primer uso empieza con `profile`. |
 
 ---
 
@@ -92,9 +92,10 @@ PR #6. **Todavía no está instalada en ningún proyecto.**
 | Proyecto | Qué verá |
 |---|---|
 | **Babel (Melquíades)** | 5 chequeos nuevos en la cola: LLM-06, 08, 09 y 10 quedan `pendiente` hasta revisarlos, y LLM-07 se evalúa solo. En la comparación con la corrida anterior aparecen como chequeos nuevos, no como fallas nuevas, salvo que LLM-07 encuentre algo. El reporte agrega la tabla LLM. Las excepciones aceptadas siguen vigentes porque los IDs no cambian. |
+| **SGCD** | También recibe los 5 chequeos nuevos, porque ya tiene la faceta `llm-integration`. LLM-03 (acciones) y LLM-04 (datos personales a APIs externas) son los más relevantes para sus flujos de n8n. Sin perfil previo, empieza con `profile`. |
 | **Ágora, letiende.co, Comandante, ConectaTech** | Sin cambios visibles porque no tienen la faceta `llm-integration`. Se puede actualizar ahora o esperar a la 2.0.0. |
 
-**Recomendación:** en Babel, actualizar ya a la 1.1.0 y dejar la cola LLM resuelta antes de la 2.0.0. Así el cambio de numeración a 2026 se aplica sobre veredictos que ya existen.
+**Recomendación:** en Babel y SGCD, actualizar ya a la 1.1.0 y dejar la cola LLM resuelta antes de la 2.0.0. Así el cambio de numeración a 2026 se aplica sobre veredictos que ya existen.
 
 ---
 
@@ -120,5 +121,5 @@ node "$P/.claude/skills/owasp-security-verification/scripts/test.mjs"
 Después:
 
 1. **Con perfil** (Babel, Ágora): corre `verify` y resuelve los ítems nuevos de la cola. Desde la 2.0.0, corre también `profile.mjs propose` para ver si se detectan facetas nuevas (`ai-agents`) y confírmalas con `profile.mjs confirm`.
-2. **Sin perfil**: empieza con `profile`, como indica `SKILL.md`.
+2. **Sin perfil** (SGCD, letiende.co, Comandante, ConectaTech): empieza con `profile`, como indica `SKILL.md`.
 3. Haz commit solo de `.claude/skills/owasp-security-verification/` y, si cambió, de `.owasp/profile.json`. `results.json`, `history/` y `report.*` siguen fuera del repositorio.
